@@ -1,0 +1,259 @@
+"""Reading pair-days from a folder in Binance's own layout."""
+
+import os
+import re
+import stat
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow as pa
+from pyarrow import csv
+
+# Columns as published; the files have no header line.
+_TRADES = ["id", "price", "qty", "quote", "time", "maker", "best"]
+_AGGS = ["agg_id", "price", "qty", "first_id", "last_id", "time", "maker", "best"]
+_CANDLES = [
+    "open_time", "open", "high", "low", "close", "volume", "close_time",
+    "quote_volume", "count", "taker_volume", "taker_quote", "ignore",
+]
+
+# Read with scale 8, a decimal's unscaled value is already in units of 1e-8.
+_AMOUNT = pa.decimal128(38, 8)
+
+# Bytes looked at together when searching for exponents.
+_SCAN = 1 << 22
+
+# A median time below this is in milliseconds, otherwise in microseconds.
+_MS_BELOW = 10**14
+
+
+class UnreadableFile(Exception):
+    """A file that is there but cannot be read, or a trades file that is not."""
+
+    def __init__(self, path: Path, reason: str):
+        super().__init__(path, reason)
+        self.path = path
+        self.reason = reason
+
+    def __str__(self) -> str:
+        return f"{self.path}: {self.reason}"
+
+
+@dataclass
+class PairDay:
+    pair: str
+    day: str
+    trades: pd.DataFrame
+    aggs: pd.DataFrame | None
+    candles: pd.DataFrame | None
+
+
+def find_days(root: Path) -> list[tuple[str, str]]:
+    """Every (pair, day) that has a trades file, sorted. Other entries are ignored.
+
+    A trades folder that is there but cannot be listed raises UnreadableFile: the
+    days left out could not be named.
+    """
+    trades = Path(root) / "spot" / "daily" / "trades"
+    found = set()
+    for pair in _entries(trades):
+        for entry in _entries(trades / pair):
+            name = re.fullmatch(
+                rf"{re.escape(pair)}-trades-(\d{{4}}-\d{{2}}-\d{{2}})\.(zip|csv)", entry
+            )
+            if name:
+                found.add((pair, name[1]))
+    return sorted(found)
+
+
+def _entries(folder: Path) -> list[str]:
+    """The names in `folder`; none if it is not there or is not a folder."""
+    try:
+        return os.listdir(folder)
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError as error:
+        raise UnreadableFile(folder, f"cannot be listed: {error.strerror}")
+
+
+def read_day(root: Path, pair: str, day: str) -> PairDay:
+    """Read one pair-day. The trades file is required; the other two may be absent."""
+    daily = Path(root) / "spot" / "daily"
+    trades = _find(daily / "trades" / pair / f"{pair}-trades-{day}")
+    if trades is None:
+        missing = daily / "trades" / pair / f"{pair}-trades-{day}.zip"
+        raise UnreadableFile(missing, "there is no trades file, as .zip or .csv")
+    aggs = _find(daily / "aggTrades" / pair / f"{pair}-aggTrades-{day}")
+    candles = _find(daily / "klines" / pair / "1m" / f"{pair}-1m-{day}")
+    return PairDay(
+        pair,
+        day,
+        _read_trades(trades),
+        None if aggs is None else _read_aggs(aggs),
+        None if candles is None else _read_candles(candles),
+    )
+
+
+def _find(stem: Path) -> Path | None:
+    for suffix in (".zip", ".csv"):
+        path = stem.with_name(stem.name + suffix)
+        # Not Path.is_file, which in some Python versions takes any error for absence.
+        try:
+            mode = os.stat(path).st_mode
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            raise UnreadableFile(path, f"cannot be looked for: {error.strerror}")
+        if stat.S_ISREG(mode):
+            return path
+    return None
+
+
+def _has_exponent(data: bytes) -> bool:
+    """Whether an `e` or `E` is followed by a digit or a sign. `True` and `False` are not."""
+    text = np.frombuffer(data, np.uint8)
+    for start in range(0, len(text), _SCAN):
+        block = text[start : start + _SCAN + 1]  # one over, to see across the edge
+        after = block[1:][(block[:-1] | 32) == ord("e")]
+        digit = (after >= ord("0")) & (after <= ord("9"))
+        if (digit | (after == ord("+")) | (after == ord("-"))).any():
+            return True
+    return False
+
+
+def _contents(path: Path) -> bytes:
+    """The CSV text of a `.csv` file, or of the one file inside a `.zip`."""
+    try:
+        if path.suffix == ".csv":
+            data = path.read_bytes()
+        else:
+            with zipfile.ZipFile(path) as archive:
+                names = archive.namelist()
+                data = archive.read(names[0]) if len(names) == 1 else None
+    except MemoryError:
+        raise
+    # Damage surfaces as many unrelated types (zlib, lzma, Unicode, struct ...).
+    except Exception as error:
+        # An OSError's own text holds the whole path.
+        what = getattr(error, "strerror", None) or error
+        raise UnreadableFile(path, f"cannot be opened, damaged or truncated: {what}")
+    if data is None:
+        raise UnreadableFile(path, f"the zip holds {len(names)} files, not one")
+    if not data:
+        raise UnreadableFile(path, "the file is empty")
+    if data[:1].isalpha():
+        raise UnreadableFile(
+            path,
+            "the first line looks like a header; Binance spot files have none "
+            "(futures files have one)",
+        )
+    if not data[:1].isdigit():
+        raise UnreadableFile(path, "the first line does not start with a digit")
+    # pyarrow's decimal parser misreads some exponents without an error.
+    if _has_exponent(data):
+        raise UnreadableFile(path, "exponent notation is not supported, and a number here uses it")
+    return data
+
+
+def _parse(path: Path, data: bytes, names: list[str], types: dict) -> pa.Table:
+    """Every column, typed, so that a damaged line is refused. No value is rounded."""
+    try:
+        table = csv.read_csv(
+            pa.py_buffer(data),
+            read_options=csv.ReadOptions(column_names=names),
+            # The files hold no quotes; a stray one must not join lines.
+            parse_options=csv.ParseOptions(quote_char=False),
+            convert_options=csv.ConvertOptions(column_types=types),
+        )
+    except pa.ArrowMemoryError:
+        raise
+    except pa.ArrowException as error:
+        raise UnreadableFile(path, f"not the expected CSV: {error}")
+    for name in names:
+        if table[name].null_count:
+            raise UnreadableFile(path, f"column {name} has empty values")
+    return table
+
+
+def _units(column: pa.ChunkedArray) -> np.ndarray:
+    """A decimal column without nulls as int64 units of 1e-8."""
+    out = np.empty(len(column), np.int64)
+    start = 0
+    for chunk in column.chunks:
+        # Two little-endian 64-bit words per value, from the chunk's offset on.
+        words = np.frombuffer(chunk.buffers()[1], np.int64)
+        words = words[2 * chunk.offset : 2 * (chunk.offset + len(chunk))]
+        low, high = words[0::2], words[1::2]
+        if (high != low >> 63).any():
+            raise ValueError("a value does not fit int64 units of 1e-8")
+        out[start : start + len(chunk)] = low
+        start += len(chunk)
+    return out
+
+
+def _amounts(path: Path, table: pa.Table, name: str) -> np.ndarray:
+    try:
+        return _units(table[name])
+    except ValueError as error:
+        raise UnreadableFile(path, f"column {name}: {error}")
+
+
+def _microseconds(time: np.ndarray) -> np.ndarray:
+    return time * 1000 if np.median(time) < _MS_BELOW else time.copy()
+
+
+def _read_trades(path: Path) -> pd.DataFrame:
+    types = {
+        "id": pa.int64(), "price": _AMOUNT, "qty": _AMOUNT, "quote": _AMOUNT,
+        "time": pa.int64(), "maker": pa.bool_(), "best": pa.bool_(),
+    }
+    table = _parse(path, _contents(path), _TRADES, types)
+    time = table["time"].to_numpy()
+    return pd.DataFrame(
+        {
+            "id": table["id"].to_numpy(),
+            **{n: _amounts(path, table, n) for n in ("price", "qty", "quote")},
+            "time": time,
+            "us": _microseconds(time),
+            "maker": table["maker"].to_numpy(),
+        }
+    )
+
+
+def _read_aggs(path: Path) -> pd.DataFrame:
+    types = {
+        "agg_id": pa.int64(), "price": _AMOUNT, "qty": _AMOUNT,
+        "first_id": pa.int64(), "last_id": pa.int64(), "time": pa.int64(),
+        "maker": pa.bool_(), "best": pa.bool_(),
+    }
+    table = _parse(path, _contents(path), _AGGS, types)
+    time = table["time"].to_numpy()
+    return pd.DataFrame(
+        {
+            "agg_id": table["agg_id"].to_numpy(),
+            **{n: _amounts(path, table, n) for n in ("price", "qty")},
+            "first_id": table["first_id"].to_numpy(),
+            "last_id": table["last_id"].to_numpy(),
+            "time": time,
+            "us": _microseconds(time),
+            "maker": table["maker"].to_numpy(),
+        }
+    )
+
+
+def _read_candles(path: Path) -> pd.DataFrame:
+    whole = ["open_time", "close_time", "count"]
+    types = {name: pa.int64() if name in whole else _AMOUNT for name in _CANDLES}
+    types["ignore"] = pa.float64()  # unused; any number will do
+    table = _parse(path, _contents(path), _CANDLES, types)
+    order = [
+        "minute", "open", "high", "low", "close", "volume",
+        "quote_volume", "count", "taker_volume", "taker_quote",
+    ]
+    columns = {n: _amounts(path, table, n) for n in order if n not in ("minute", "count")}
+    columns["minute"] = _microseconds(table["open_time"].to_numpy()) // 60_000_000
+    columns["count"] = table["count"].to_numpy()
+    return pd.DataFrame({name: columns[name] for name in order})

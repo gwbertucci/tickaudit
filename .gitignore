@@ -1,0 +1,15 @@
+# Raw files, extracts and outputs stay out of the repository.
+/data/
+/reports/
+*.zip
+*.CHECKSUM
+
+# Caches and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/build/
+/dist/
+
+/.superpowers/
