@@ -237,6 +237,8 @@
 - Table columns, in order: kind; faults planted; single-file rules; detector; detector, kind unseen; spread across seeds (lowest to highest single-seed rate); single-file rules plus detector; robust z-score; isolation forest; cross-file rules. Two last rows: false alarms and leads per 10,000 rows.
 - A second table, the day check: AUC of each clean pair-day, and of the same pair with one day's quantities multiplied by 1,000.
 
+**Changed on 24 December 2026, before any run:** scored methods are read at the level that one in 10,000 untouched rows exceed, not at the alert budget (design, section 7, says why). So the table's last rows are the false alarms per 10,000 untouched rows, and the share of faults that the leads file itself would hold beside the most it could hold.
+
 - [ ] **Step 1: Write the failing tests**
   - `test_caught_by_hand` and `test_false_alarms_by_hand`: a five-fault truth table with answers worked out in the test
   - `test_unseen_removes_the_pairs`: for every kind, the refit for its unseen column receives `EDITS - reproduced_by`; kinds with no pairs reuse the full model and are marked as such

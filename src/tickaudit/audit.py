@@ -1,5 +1,8 @@
-"""Running the rules over every pair-day of a folder, each in its own process."""
+"""Running the rules over every pair-day of a folder, each in its own process, and the
+learned detector over the trades files of the days that could be audited.
+"""
 
+import importlib
 import multiprocessing
 import os
 import signal
@@ -12,9 +15,11 @@ from multiprocessing.connection import Connection, wait
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
+from tickaudit import windows
 from tickaudit.crossfile import CROSS
-from tickaudit.days import UnreadableFile, _find, find_days, read_day
+from tickaudit.days import PairDay, UnreadableFile, _find, _read_trades, find_days, read_day
 from tickaudit.result import RuleResult
 from tickaudit.rules import SINGLE, flagged_rows
 
@@ -200,3 +205,134 @@ def audit_folder(root: Path, pairs=None, days=None) -> list[DayAudit]:
         for process, *_ in running.values():
             process.terminate()
     return sorted(done, key=lambda audit: (audit.pair, audit.day))
+
+
+class Refused(Exception):
+    """Why the learned part cannot be run. What the rules found stands."""
+
+
+def cannot_learn(audits: list[DayAudit]) -> str | None:
+    """Why there are too few days to learn from, or None."""
+    calendar = {audit.day for audit in audits if audit.error is None}
+    if len(calendar) >= 2:
+        return None
+    return (
+        "two days are needed for learning, so that no day is scored by a model that "
+        f"saw it, and the number of days that could be audited is {len(calendar)}"
+    )
+
+
+# sklearn first: LightGBM imports it too, and a failure there would be put on LightGBM.
+_LIBRARIES = {
+    "sklearn.ensemble": "scikit-learn",
+    "sklearn.metrics": "scikit-learn",
+    "lightgbm": "lightgbm",
+}
+
+
+def _load_libraries() -> None:
+    """Import what learning needs, or raise `Refused` saying what to do.
+
+    The library's own message is left out: it holds whole paths.
+    """
+    for module, package in _LIBRARIES.items():
+        try:
+            importlib.import_module(module)
+        except (ImportError, OSError) as error:
+            missing = (getattr(error, "name", None) or "").split(".")[0]
+            if isinstance(error, ModuleNotFoundError) and missing:
+                missing = {"sklearn": "scikit-learn"}.get(missing, missing)
+                said = f"the package {missing} is not installed: install {missing}"
+            else:
+                said = f"the package {package} is installed but could not be loaded: "
+                if package == "lightgbm":
+                    said += (
+                        "it needs the OpenMP library (on a Mac, libomp), so install "
+                        "that, or reinstall lightgbm"
+                    )
+                else:
+                    said += f"reinstall {package}"
+            raise Refused(f"learning cannot start, as {said}")
+
+
+def _trades_only(root: Path, pair: str, day: str) -> PairDay:
+    stem = Path(root) / "spot" / "daily" / "trades" / pair / f"{pair}-trades-{day}"
+    path = _find(stem)
+    if path is None:
+        raise UnreadableFile(
+            stem.with_name(f"{stem.name}.zip"), "the trades file is no longer there"
+        )
+    return PairDay(pair, day, _read_trades(path), None, None)
+
+
+def _said(name: str, value: float) -> str:
+    # "other rows on the same side" ends much the same and is a count.
+    if name.endswith(" is on the same side"):
+        return f"{name} = {'yes' if value else 'no'}"
+    # Added zero turns -0 into 0.
+    return f"{name} = " + f"{round(float(value), 2) + 0.0:.2f}".rstrip("0").rstrip(".")
+
+
+def _reasons(day: PairDay, rows: np.ndarray, fold: list) -> list[str]:
+    """For each row, the three features that raised its score most, with their values.
+
+    A feature's share is LightGBM's contribution, averaged over the fold's models.
+    """
+    from tickaudit import detector
+
+    if not len(rows):
+        return []
+    step = detector.price_step(fold[0].steps, day)
+    x, names = windows.features(windows.take(day.trades, rows), step)
+    # The last column of the contributions is the base value, not a feature.
+    shares = sum(model.booster.predict(x, pred_contrib=True) for model in fold)[:, :-1]
+    out = []
+    for values, share in zip(x, shares):
+        largest = np.argsort(-share, kind="stable")[:3]
+        out.append("; ".join(_said(names[i], values[i]) for i in largest if share[i] > 0))
+    return out
+
+
+def learn(
+    root: Path, audits: list[DayAudit], eligible=None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The learned detector's leads (pair, day, row, id, score, reasons) and the day
+    scores, over the pair-days of `audits` that could be audited.
+
+    `eligible` holds, by (pair, day), which rows can become leads; by default those
+    that no rule flagged. Raises `Refused` where there is too little to learn from or a
+    learning library cannot be imported, and `UnreadableFile` for a trades file that
+    cannot be read any more.
+    """
+    if why := cannot_learn(audits):
+        raise Refused(why)
+    # Here and not at the top: a plain audit neither loads nor needs LightGBM.
+    _load_libraries()
+    from tickaudit import daycheck, detector
+
+    audited = [audit for audit in audits if audit.error is None]
+    if eligible is None:
+        eligible = {(audit.pair, audit.day): ~audit.flagged for audit in audited}
+    days = [_trades_only(root, audit.pair, audit.day) for audit in audited]
+    clean = {(day.pair, day.day): detector.clean_rows(day) for day in days}
+    try:
+        models = detector.fit_folds(days, clean=clean)
+    except ValueError as error:  # too few rows that pass the rules
+        raise Refused(str(error))
+    scores = detector.score_folds(
+        days,
+        models=models,
+        rows={key: np.flatnonzero(mask) for key, mask in eligible.items()},
+    )
+    found = []
+    for day in days:
+        key = day.pair, day.day
+        rows = detector.leads(scores[key], eligible[key])
+        ids = day.trades["id"].to_numpy()[rows]
+        reasons = _reasons(day, rows, models[day.day])
+        found += [
+            (*key, row, trade, score, why)
+            for row, trade, score, why in zip(rows, ids, scores[key][rows], reasons)
+        ]
+    columns = ["pair", "day", "row", "id", "score", "reasons"]
+    return pd.DataFrame(found, columns=columns), daycheck.day_scores(days)

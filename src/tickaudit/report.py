@@ -1,4 +1,4 @@
-"""Writing an audit as three tables and a summary in plain English."""
+"""Writing an audit as tables and a summary in plain English."""
 
 import csv
 import re
@@ -23,8 +23,14 @@ _MAX_NOTE = 500  # characters of a note; room for the longest candle_minutes not
 _GRID_IN_FULL = re.compile(r"Inferred steps: price [\d.]+, quantity [\d.]+\.")
 
 
-def write(audits: list[DayAudit], out: Path, leads=None, day_scores=None) -> None:
-    """Write ledger.csv, rules.csv, flags.csv and summary.md into `out`."""
+def write(
+    audits: list[DayAudit], out: Path, leads=None, day_scores=None, unlearned=None
+) -> None:
+    """Write ledger.csv, rules.csv, flags.csv and summary.md into `out`, and leads.csv
+    and days.csv where `leads` and `day_scores` are given.
+
+    `unlearned` says why learning was asked for and there are no leads.
+    """
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     # One from an earlier run would be read as this run's.
@@ -35,8 +41,23 @@ def write(audits: list[DayAudit], out: Path, leads=None, day_scores=None) -> Non
     _write_ledger(audits, out)
     _write_rules(audits, out)
     _write_flags(audits, out)
+    learned = []
+    if unlearned is not None:
+        learned += ["", "## Leads from the learned detector", ""]
+        learned.append(
+            "The learned part did not finish, so there are no leads and no day check. "
+            f"Reason: {_short(unlearned)}."
+        )
+    if leads is not None:
+        with _open(out / "leads.csv") as handle:
+            leads.to_csv(handle, index=False, lineterminator="\n")
+        learned += _leads(audits, leads)
+    if day_scores is not None:
+        with _open(out / "days.csv") as handle:
+            day_scores.to_csv(handle, index=False, lineterminator="\n")
+        learned += _day_check(day_scores)
     with _open(out / "summary.md") as handle:
-        handle.write("\n".join(_summary(audits)) + "\n")
+        handle.write("\n".join(_summary(audits, learned)) + "\n")
 
 
 def _open(path: Path):
@@ -324,7 +345,105 @@ def _unchecked(audits: list[DayAudit]) -> list[list[str]]:
     return entries
 
 
-def _summary(audits: list[DayAudit]) -> list[str]:
+def _leads(audits: list[DayAudit], leads) -> list[str]:
+    flagged = {(a.pair, a.day): a.flagged for a in audits if a.error is None}
+    overlap = any(
+        flagged[pair, day][row]
+        for pair, day, row in zip(leads["pair"], leads["day"], leads["row"])
+    )
+    lines = [
+        "",
+        "## Leads from the learned detector",
+        "",
+        "A lead is a trade that looks unlike the others and is worth a look. It is not "
+        "proven to be wrong. Each pair-day is scored by models trained on other days, "
+        "and its highest-scoring rows become leads: at most one for every 10,000 rows "
+        "that can be one, none where there are fewer than 10,000, and fewer where "
+        "scores tie. Leads come from sound files as from damaged ones, so their number "
+        "says nothing about the quality of a file.",
+    ]
+    if left := sum(audit.error is not None for audit in audits):
+        were = "was not audited and took" if left == 1 else "were not audited and took"
+        lines += ["", f"{_count(left, 'pair-day')} {were} no part."]
+    if not len(leads):
+        return lines + ["", "No leads."]
+    # The highest of each pair-day: scores of different pair-days do not compare.
+    shown = (
+        leads.sort_values("score", ascending=False, kind="stable")
+        .drop_duplicates(["pair", "day"])
+        .sort_values(["pair", "day"])
+    )
+    cut = f", for the first {_MAX_ENTRIES} of them" if len(shown) > _MAX_ENTRIES else ""
+    lines += [
+        "",
+        "Some of them are rows that a rule flagged (flags.csv)."
+        if overlap
+        else "None of them is a row that a rule flagged.",
+        "",
+        f"{_count(len(leads), 'lead')}; leads.csv has "
+        f"{'it' if len(leads) == 1 else 'them all'}. Shown here: the highest-scoring one "
+        f"of each pair-day that has any{cut}. A score is the row's rank among the rows of its "
+        "own pair-day, from 0 to 1. Under each are the features that raised its score "
+        "most, with their values: what the detector went by, not what happened. A "
+        "window is the trade with eight on either side; prices are counted in price "
+        "steps, and logs are natural, of microseconds for times. Along its side (or the "
+        "next side) means counted upwards for a purchase by the taker and downwards for "
+        "a sale.",
+        "",
+    ]
+    for lead in shown.head(_MAX_ENTRIES).itertuples():
+        lines.append(
+            f"- {lead.pair} {lead.day}, row {lead.row}, trade id {lead.id}, "
+            f"score {lead.score:.8f}"
+        )
+        lines.append(f"  - {lead.reasons or 'no feature raised the score'}")
+    if (left := len(shown) - _MAX_ENTRIES) > 0:
+        lines.append(
+            f"- {_count(left, 'more pair-day')} with leads left out here; "
+            "leads.csv has them all."
+        )
+    return lines
+
+
+def _day_check(scores) -> list[str]:
+    where = "here" if len(scores) <= _MAX_DAYS else "in days.csv"
+    lines = [
+        "",
+        "## Day check",
+        "",
+        "For each pair, a small classifier tries to tell the minutes of one day from "
+        "the minutes of the pair's other days in this folder, by their trade count, "
+        "sizes, share bought, price range and repeated times. A score near 1 means "
+        "that the day is easy to tell apart; about 0.5 or below, that it is not. A "
+        "high score says that the day differs, not that anything is wrong with it: "
+        "markets differ between days too, so every day is shown side by side "
+        f"{where}, with the features the classifier used most.",
+    ]
+    per_pair = scores.groupby("pair")["auc"].agg(["size", "count"])
+    if ((per_pair["size"] == 2) & (per_pair["count"] > 0)).any():
+        lines += [
+            "",
+            "Where a pair has only two days here, a score is one day compared with the "
+            "other, and cannot say which of the two is the unusual one.",
+        ]
+    why = scores.attrs.get("why", {})
+    shown = scores
+    if len(scores) > _MAX_DAYS:
+        order = scores["auc"].sort_values(ascending=False, kind="stable").index
+        shown = scores.loc[order[:_MAX_DAYS].sort_values()]
+    lines += ["", "| Pair | Day | Score | Features used most |"]
+    lines += ["| --- | --- | --- | --- |"]
+    for row in shown.itertuples():
+        score = f"{row.auc:.3f}"
+        if (row.pair, row.day) in why:
+            score = f"no score: {why[row.pair, row.day]}"
+        lines.append(f"| {row.pair} | {row.day} | {score} | {row.top_features} |")
+    if left := len(scores) - len(shown):
+        lines += ["", f"{left:,} pair-days left out of this table; days.csv has them all."]
+    return lines
+
+
+def _summary(audits: list[DayAudit], learned: list[str]) -> list[str]:
     read = [audit for audit in audits if audit.error is None]
     pairs = sorted({audit.pair for audit in audits})
     days = sorted({audit.day for audit in audits})
@@ -344,7 +463,8 @@ def _summary(audits: list[DayAudit]) -> list[str]:
         "and is **not checked** when what it needs is absent or cannot be determined, "
         "which is not a pass. Rows count from 0 in the trades file. For a gap, such as "
         "a silence or a stretch of minutes without trades, the rows named and counted "
-        "are the trades on either side of it.",
+        "are the trades on either side of it, or the one trade beside it at the start "
+        "or end of the day.",
     ]
     if left := len(audits) - len(read):
         lines += [
@@ -365,12 +485,16 @@ def _summary(audits: list[DayAudit]) -> list[str]:
         lines += [
             "",
             f"Only the trades file was there for {_count(len(alone), 'pair-day')} "
-            f"({which}). For these the rules cannot tell whether the file was cut short.",
+            f"({which}). For these the rules cannot tell a file cut short from a quiet "
+            "market. `silence`, where it can be checked, lists a stretch of more than "
+            "five minutes without a trade at either end of the day; a shorter one goes "
+            "unnoticed.",
         ]
     lines += ["", "## Result", ""] + _table(audits)
     none = _none(len(read))
     lines += ["", "## Failures", ""] + _capped(_failures(audits), "rules.csv", none)
     lines += ["", "## Listed (worth knowing, not faults)", ""] + _listings(audits, none)
+    lines += learned
     unchecked = _unchecked(audits)
     if left:
         unchecked.insert(

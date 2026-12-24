@@ -9,6 +9,8 @@ from conftest import make_day
 from tickaudit import days, rules
 
 PAIR, DAY = "AAAUSDT", "2026-07-01"
+MIDNIGHT = int(np.datetime64(DAY, "us").astype(np.int64))
+FIVE, WHOLE = 300_000_000, 86_400_000_000  # five minutes and a day, in microseconds
 ID, PRICE, QTY, QUOTE, TIME = 0, 1, 2, 3, 4
 NAMES = [
     "trade_ids", "time_order", "time_in_day", "positive",
@@ -16,9 +18,9 @@ NAMES = [
 ]
 
 
-def load(tmp_path, edit=None, n=600):
+def load(tmp_path, edit=None, n=600, whole_day=False):
     """A made-up day, its trades file changed by `edit` (a list of rows of text)."""
-    make_day(tmp_path, n=n, views=("trades",))
+    make_day(tmp_path, n=n, views=("trades",), whole_day=whole_day)
     if edit:
         path = tmp_path / "spot" / "daily" / "trades" / PAIR / f"{PAIR}-trades-{DAY}.csv"
         rows = [line.split(",") for line in path.read_text().splitlines()]
@@ -49,12 +51,23 @@ def first_time_change(rows, start=100):
     return next(i for i in range(start, len(rows)) if rows[i][TIME] != rows[i + 1][TIME])
 
 
+def timed(times):
+    """A day of trades at these microseconds after midnight."""
+    trades = pd.DataFrame({"us": np.array(times, np.int64) + MIDNIGHT})
+    return days.PairDay(PAIR, DAY, trades, None, None)
+
+
+def steady(first, last):
+    """Trades at `first`, at `last` and at least every five minutes between them."""
+    return [*range(first, last, FIVE), last]
+
+
 def test_the_seven_rules():
     assert list(rules.SINGLE) == NAMES
 
 
 def test_clean_day_passes(tmp_path):
-    day = load(tmp_path)
+    day = load(tmp_path, n=5000, whole_day=True)
     for name, rule in rules.SINGLE.items():
         result = rule(day)
         assert (result.rule, result.status) == (name, "pass")
@@ -184,12 +197,106 @@ def test_a_repeated_id_fails(tmp_path):
     [(299_000_000, "pass"), (300_000_000, "pass"),
      (300_000_001, "listed"), (301_000_000, "listed")],
 )
-def test_silence_is_listed(tmp_path, gap, status):
-    result = rules.SINGLE["silence"](load(tmp_path, lambda rows: set_gap(rows, 100, gap)))
+def test_silence_is_listed(gap, status):
+    # A trade every five minutes from midnight on, but for the one gap.
+    times = [i * FIVE for i in range(100)]
+    times += steady(times[-1] + gap, WHOLE - 1)
+    result = rules.SINGLE["silence"](timed(times))
     assert result.status == status
-    if status == "listed":
-        assert spans(result) == [(99, 100)]
-        assert result.note
+    assert spans(result) == ([(99, 100)] if status == "listed" else [])
+    assert bool(result.note) == (status == "listed")
+
+
+@pytest.mark.parametrize(
+    "first, last, found",
+    [
+        (0, WHOLE - 1, []),
+        (FIVE, WHOLE - FIVE, []),
+        (FIVE + 1, WHOLE - FIVE, ["start"]),
+        (FIVE, WHOLE - FIVE - 1, ["end"]),
+        (2 * FIVE, WHOLE - 2 * FIVE, ["start", "end"]),
+    ],
+)
+def test_silence_counts_the_edges_of_the_day(first, last, found):
+    times = steady(first, last)
+    result = rules.SINGLE["silence"](timed(times))
+    rows = {"start": (0, 0), "end": (len(times) - 1,) * 2}
+    assert spans(result) == [rows[edge] for edge in found]
+    assert result.status == ("listed" if found else "pass")
+
+
+def test_silence_edge_details():
+    result = rules.SINGLE["silence"](timed(steady(600_500_000, WHOLE - 3_600_000_000)))
+    assert result.spans["detail"].tolist() == [
+        "no trade for 600.5 s from midnight to 2026-07-01T00:10:00.500000 UTC",
+        "no trade for 3600.0 s from 2026-07-01T23:00:00.000000 UTC to midnight",
+    ]
+
+
+def test_silence_at_an_edge_and_beside_it_are_both_named():
+    result = rules.SINGLE["silence"](timed([2 * FIVE, *steady(4 * FIVE, WHOLE - 1)]))
+    assert spans(result) == [(0, 0), (0, 1)]
+    assert [text.split(" UTC")[0] for text in result.spans["detail"]] == [
+        "no trade for 600.0 s from midnight to 2026-07-01T00:10:00.000000",
+        "no trade for 600.0 s after 2026-07-01T00:10:00.000000",
+    ]
+
+
+def test_silence_edges_go_by_time_not_by_row():
+    times = steady(0, WHOLE - 1)
+    times[0], times[-1] = times[-1], times[0]  # out of order, but nothing is cut short
+    result = rules.SINGLE["silence"](timed(times))
+    assert (0, 0) not in spans(result)
+    assert (len(times) - 1,) * 2 not in spans(result)
+
+
+def test_silence_edges_leave_out_times_outside_the_day():
+    # The first and last rows carry times far outside: time_in_day fails them, and the
+    # edges are judged by the trades that are inside.
+    inside = steady(2 * FIVE, WHOLE - 2 * FIVE)
+    result = rules.SINGLE["silence"](timed([-MIDNIGHT, *inside, 10 * WHOLE]))
+    last = len(inside)
+    assert spans(result) == [(0, 1), (1, 1), (last, last), (last, last + 1)]
+    texts = result.spans["detail"].tolist()
+    assert texts[1].startswith("no trade for 600.0 s from midnight")
+    assert texts[2].startswith("no trade for 600.0 s from") and "to midnight" in texts[2]
+
+
+def test_silence_at_the_exact_ends_of_the_day():
+    # A trade at midnight belongs to the day it opens; the next midnight does not.
+    opening = rules.SINGLE["silence"](timed([0, *steady(2 * FIVE, WHOLE - 1)]))
+    assert spans(opening) == [(0, 1)]  # the gap after it, and none before it
+    cut = steady(0, WHOLE - 2 * FIVE)
+    closing = rules.SINGLE["silence"](timed([*cut, WHOLE]))
+    assert (len(cut) - 1,) * 2 in spans(closing)
+
+
+NONE_INSIDE = (
+    "No trade time falls inside the day, so a silence at its start or end cannot be "
+    "judged."
+)
+
+
+def test_silence_without_a_trade_inside_the_day():
+    # As in a file that carries another day's name: never a pass.
+    whole = rules.SINGLE["silence"](timed(steady(-WHOLE, -1)))
+    assert (whole.status, len(whole.spans), whole.note) == ("missing", 0, NONE_INSIDE)
+    gap = rules.SINGLE["silence"](timed([-WHOLE, -WHOLE + 2 * FIVE]))
+    assert (gap.status, spans(gap)) == ("listed", [(0, 1)])
+    assert gap.note.startswith("Stretches of more") and gap.note.endswith(NONE_INSIDE)
+
+
+@pytest.mark.parametrize("unit", ["us", "ms"])
+def test_a_trades_file_cut_short_is_listed(tmp_path, unit):
+    make_day(tmp_path, n=5000, whole_day=True, unit=unit, views=("trades",))
+    whole = days.read_day(tmp_path, PAIR, DAY)
+    assert rules.SINGLE["silence"](whole).status == "pass"
+    cut = dataclasses.replace(whole, trades=whole.trades.iloc[:4000])
+    found = {name: rule(cut).status for name, rule in rules.SINGLE.items()}
+    assert found == dict.fromkeys(NAMES, "pass") | {"silence": "listed"}
+    assert spans(rules.SINGLE["silence"](cut)) == [(3999, 3999)]
+    late = dataclasses.replace(whole, trades=whole.trades.iloc[1000:].reset_index(drop=True))
+    assert spans(rules.SINGLE["silence"](late)) == [(0, 0)]
 
 
 @pytest.mark.parametrize(
@@ -459,9 +566,6 @@ def detail_of(tmp_path, name, edit, n=600):
     return rules.SINGLE[name](load(tmp_path, edit, n)).spans["detail"].tolist()
 
 
-MIDNIGHT = int(np.datetime64(DAY, "us").astype(np.int64))
-
-
 def test_time_order_detail(tmp_path):
     def edit(rows):
         rows[100][TIME] = str(MIDNIGHT + 80_000_000_000)
@@ -511,31 +615,31 @@ def test_grid_detail(tmp_path):
     ]
 
 
-def test_silence_detail_and_note(tmp_path):
-    def edit(rows):
-        for i, row in enumerate(rows):
-            row[TIME] = str(MIDNIGHT + (i + (300 if i >= 100 else 0)) * 1_000_000)
-
-    result = rules.SINGLE["silence"](load(tmp_path, edit))
+def test_silence_detail_and_note():
+    times = [i * 1_000_000 for i in range(100)]
+    result = rules.SINGLE["silence"](timed(times + steady(400_000_000, WHOLE - 1)))
     assert result.spans["detail"].tolist() == [
         "no trade for 301.0 s after 2026-07-01T00:01:39.000000 UTC"
     ]
     assert result.note == (
-        "Gaps of more than five minutes between trades. They are listed to be known "
-        "about; a quiet or halted market is not a fault in the file. If time_in_day "
-        "or time_order fails, a listed gap may come from those damaged times."
+        "Stretches of more than five minutes without a trade, counting from midnight "
+        "to the first trade and from the last trade to midnight. They are listed to be "
+        "known about: a quiet or halted market is not a fault in the file, but a file "
+        "cut short looks the same. If time_in_day or time_order fails, a listed gap "
+        "may come from those damaged times."
     )
 
 
 @pytest.mark.parametrize("unit, n", [("ms", 600), ("us", 1), ("us", 2), ("ms", 1),
                                      ("ms", 2)])
-def test_millisecond_and_tiny_days_pass(tmp_path, unit, n):
+def test_millisecond_and_tiny_days(tmp_path, unit, n):
     make_day(tmp_path, n=n, unit=unit, views=("trades",))
     day = days.read_day(tmp_path, PAIR, DAY)
     assert len(day.trades) == n
-    assert {name: rule(day).status for name, rule in rules.SINGLE.items()} == dict.fromkeys(
-        NAMES, "pass"
-    )
+    # The trades stop within the hour, so only the silence after them is listed.
+    found = {name: rule(day).status for name, rule in rules.SINGLE.items()}
+    assert found == dict.fromkeys(NAMES, "pass") | {"silence": "listed"}
+    assert spans(rules.SINGLE["silence"](day)) == [(n - 1, n - 1)]
 
 
 def few_prices(distinct, off):

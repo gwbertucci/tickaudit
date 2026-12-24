@@ -1,18 +1,17 @@
 """The commands.
 
 Exit status 0: the work was done, whatever the rules found. 1: a pair-day could not be
-read or audited, a report could not be written, or a download failed. 2: wrong use.
-130: stopped by Ctrl-C.
+read or audited, a report could not be written, learning failed, or a download failed.
+2: wrong use, or --learn was refused. 130: stopped by Ctrl-C.
 """
 
 import argparse
-import os
 import sys
 import tempfile
 from pathlib import Path
 
 from tickaudit import audit, fetch, report
-from tickaudit.days import UnreadableFile, find_days
+from tickaudit.days import UnreadableFile, _inside, _linked_folders, find_days
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -23,6 +22,9 @@ def _parser() -> argparse.ArgumentParser:
     run = commands.add_parser("audit", help="check every pair-day in a folder")
     run.add_argument("dir", type=Path, help="a folder in Binance's own layout")
     run.add_argument("--out", type=Path, default=Path("reports"), help="where to write")
+    run.add_argument(
+        "--learn", action="store_true", help="add the learned detector's leads"
+    )
     get = commands.add_parser("fetch", help="download the benchmark days")
     get.add_argument("--root", type=Path, default=Path("data/binance-vision"))
     return parser
@@ -31,29 +33,6 @@ def _parser() -> argparse.ArgumentParser:
 def _wrong(message: str) -> int:
     print(f"tickaudit: {message}", file=sys.stderr)
     return 2
-
-
-def _inside(path: Path, folder: Path) -> bool:
-    """Whether `path` is `folder` or under it, with links resolved."""
-    path = path.resolve()
-    # Compared as files, so that another spelling of the same folder is seen.
-    return any(p.exists() and os.path.samefile(p, folder) for p in (path, *path.parents))
-
-
-def _linked_folders(root: Path) -> list[Path]:
-    """The folders of the data layout that are links: spot, daily, views and pairs."""
-    daily = root / "spot" / "daily"
-    layout = [root / "spot", daily]
-    for view in ("trades", "aggTrades", "klines"):
-        layout.append(daily / view)
-        try:
-            pairs = list((daily / view).iterdir())
-        except OSError:  # its pair-days are reported as unreadable
-            continue
-        layout += pairs
-        if view == "klines":
-            layout += [pair / "1m" for pair in pairs]
-    return [p for p in layout if os.path.islink(p) and os.path.isdir(p)]
 
 
 def _unwritable(out: Path) -> str | None:
@@ -72,7 +51,34 @@ def _unwritable(out: Path) -> str | None:
     return None
 
 
-def _audit(root: Path, out: Path) -> int:
+def _learn(root: Path, audits: list) -> tuple:
+    """(leads, day scores, why not for the summary, why not for the terminal, status).
+
+    The summary may be passed on, so an unforeseen failure is only named there: its
+    text, which may hold anything, goes to the terminal.
+    """
+    if why := audit.cannot_learn(audits):
+        return None, None, why, why, 2
+    count = sum(a.error is None for a in audits)
+    print(
+        f"Learning from {count} pair-days; this takes minutes on a large folder",
+        flush=True,
+    )
+    try:
+        return *audit.learn(root, audits), None, None, 0
+    except audit.Refused as error:
+        return None, None, str(error), str(error), 2
+    except UnreadableFile as error:
+        why = f"{error.path.name}: {error.reason}"
+        return None, None, why, why, 1
+    except Exception as error:
+        kind = type(error).__name__
+        # An OSError's own text holds the whole path; its strerror does not.
+        text = " ".join(str(getattr(error, "strerror", None) or error).split())
+        return None, None, kind, f"{kind}: {text}" if text else kind, 1
+
+
+def _audit(root: Path, out: Path, learn: bool) -> int:
     try:
         if not find_days(root):
             return _wrong(
@@ -91,8 +97,17 @@ def _audit(root: Path, out: Path) -> int:
     if why := _unwritable(out):
         return _wrong(f"--out {out} cannot be written: {why}")
     audits = audit.audit_folder(root)
+    leads, status = None, 0
     try:
-        report.write(audits, out)
+        if not learn:
+            report.write(audits, out)
+        else:
+            # The rules' files first: learning takes long, and may be killed.
+            report.write(audits, out, unlearned="it had not finished when this was written")
+            leads, scores, why, said, status = _learn(root, audits)
+            report.write(audits, out, leads, scores, why)
+            if said:
+                print(f"tickaudit: the learned part did not finish: {said}", file=sys.stderr)
     except OSError as error:
         print(
             f"tickaudit: the report in {out} could not be written and is not "
@@ -105,8 +120,10 @@ def _audit(root: Path, out: Path) -> int:
     print(f"{len(audits)} pair-day{'' if len(audits) == 1 else 's'}, {failing} with failures")
     if broken:
         print(f"{broken} could not be read or audited")
+    if leads is not None:
+        print(f"Leads (trades worth a look): {len(leads):,}, in {out / 'leads.csv'}")
     print(f"Report: {out / 'summary.md'}")
-    return 1 if broken else 0
+    return status or (1 if broken else 0)
 
 
 def _fetch(root: Path) -> int:
@@ -128,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         return stop.code
     try:
         if args.command == "audit":
-            return _audit(args.dir, args.out)
+            return _audit(args.dir, args.out, args.learn)
         return _fetch(args.root)
     except KeyboardInterrupt:
         print("tickaudit: stopped", file=sys.stderr)

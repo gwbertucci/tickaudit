@@ -66,7 +66,7 @@ Every rule returns one status per pair-day: **pass**, **fail**, **listed** (true
 | `positive` | trades | price, quantity and quote amount are above zero |
 | `quote_amount` | trades | quote amount equals price times quantity |
 | `grid` | trades | prices sit on the price step and quantities on the quantity step, each inferred from the file; missing if no step fits 99.9% of rows |
-| `silence` | trades | no gap between trades above five minutes; gaps are listed, never failed |
+| `silence` | trades | no stretch above five minutes without a trade, counting from midnight to the first trade and from the last trade to midnight; gaps are listed, never failed |
 | `agg_ids` | trades, aggTrades | aggregated trades cover the trade ids exactly once |
 | `agg_values` | trades, aggTrades | each aggregated trade matches its trades on price, summed quantity, side and time |
 | `candle_values` | trades, klines | each candle matches its minute's trades in all nine fields |
@@ -82,9 +82,9 @@ A ledger accounts for every row read, once: rows read, rows flagged by each rule
 - **Features carry no scale:** prices in price steps from the window's median, quantities as logs relative to the window, time gaps as logs, side runs, and side against price direction. No absolute price, no pair name, no date, and no rule results: training rows are chosen because they pass the rules, so a rule flag would give the label away.
 - **Training labels come from generic random edits,** not from the benchmark's fault kinds. Rows that pass the single-file rules are presumed clean; a sample gets one to three random edits and is labelled 1. An edit is an (operation, field) pair: offset, scale, copy a neighbour, zero, flip, swap or shift, on price, quantity, side or time.
 - **Out of fold by day:** no day is scored by a model that saw it.
-- **Threshold as an alert budget:** one lead per 10,000 rule-passing rows of the day being scored. That fixes how many leads a person gets; it is not a false-alarm rate, which can only be measured where the truth is known.
+- **Threshold as an alert budget:** one lead per 10,000 rule-passing rows of the day being scored. That fixes how many leads a person gets; it is not a false-alarm rate, which can only be measured where the truth is known. The benchmark knows the truth and uses such a rate (section 7).
 - **Five seeds,** each seed's scores turned into ranks within the day, then averaged.
-- **Baselines at the same budget:** a robust z-score of price changes, and an isolation forest on the same features.
+- **Baselines on the same terms:** a robust z-score of price changes, and an isolation forest on the same features.
 - **Day check:** for each pair, a classifier tries to tell one day's per-minute summaries from the other days'. A high score means the day differs, with the features that separate it. Markets differ between days too, so the clean days' own scores are always shown beside a day whose feed was changed on purpose.
 
 ## 7. The benchmark
@@ -94,7 +94,9 @@ A ledger accounts for every row read, once: rows read, rows flagged by each rule
 - **Kinds:** price offset; price moved one step; price scaled; price rounded coarser; special-value price; quantity scaled; zero quantity; side flipped; price and quantity swapped; wrong quote amount; block of stale prices; block of interpolated prices; block of rows from another pair; block shifted in time; block with one copied time; block replayed from earlier; deleted rows; duplicated row.
 - **Never seen, for real:** some generic edits can reproduce a named kind. Each kind lists the pairs that can. To score a kind as unseen, the detector is retrained with those pairs removed. Both numbers are shown.
 - **Same path:** the benchmark runs the code a user runs, on a folder where faults are present on every day and nothing tells the detector which days or rows are clean.
-- **The table:** one row per kind, with catch rates for single-file rules, detector, detector with the kind's edits removed, single-file rules plus detector, each baseline, and cross-file rules; the spread across seeds; and under it the false alarms and leads per 10,000 rows for each. A command writes it, and the README embeds it. Nothing is typed by hand.
+- **What counts as caught:** every scored method (the detector, the detector with a kind's edits removed, and each baseline) is read at the same point. A planted fault is caught when one of its rows, or a row right beside it, scores above the level that one in 10,000 of the same day's untouched rows exceed. Untouched rows are those more than eight rows from any planted fault; the truth is used to set this level and for nothing else. A rule catches a fault when it flags one of the fault's rows or a row right beside it.
+- **Why not the alert budget** (changed on 24 December 2026, before any benchmark run): the budget gives a day of 67,000 trades six leads, against 180 planted faults, so the faults would compete with each other for leads. No method, however good, could have caught more than 42% on average, and 7% on the thinnest pair. Damage in a real file is rare and does not compete in this way. The share of planted faults that the leads file itself would hold is still shown, with the most it could hold.
+- **The table:** one row per kind, with catch rates for single-file rules, detector, detector with the kind's edits removed, single-file rules plus detector, each baseline, and cross-file rules; the spread across seeds; and under it the false alarms per 10,000 untouched rows, as measured, for each. A command writes it, and the README embeds it. Nothing is typed by hand.
 - **Read it as:** how well the kit catches its own planted faults on these days. It is not recall of unknown errors in other files.
 - **If the detector adds little, the README says so.**
 

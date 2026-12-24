@@ -59,6 +59,10 @@ def _clock(microseconds: int) -> str:
     return f"{np.datetime64(int(microseconds), 'us')} UTC"
 
 
+def _midnight(day: PairDay) -> int:
+    return int(np.datetime64(day.day, "us").astype(np.int64))
+
+
 def trade_ids(day: PairDay) -> RuleResult:
     ids = _column(day, "id")
     return _result(
@@ -80,7 +84,7 @@ def time_order(day: PairDay) -> RuleResult:
 def time_in_day(day: PairDay) -> RuleResult:
     # A time in the other unit is a thousand times off in `us`, so far outside.
     us = _column(day, "us")
-    start = int(np.datetime64(day.day, "us").astype(np.int64))
+    start = _midnight(day)
     time = _column(day, "time")
     return _result(
         "time_in_day",
@@ -238,6 +242,29 @@ def grid(day: PairDay) -> RuleResult:
     return _result("grid", bad, describe, note=note)
 
 
+def _edge_silences(us: np.ndarray, start: int) -> list[tuple[int, int, str]] | None:
+    """Spans for a silence before the first trade and after the last one.
+
+    First and last go by time, among the trades inside the day, so that one damaged
+    time at either end of the file does not decide them. None if no trade is inside.
+    """
+    inside = np.flatnonzero((us >= start) & (us < start + _DAY_US))
+    if not len(inside):
+        return None
+    times = us[inside]
+    first = int(inside[times.argmin()])
+    last = int(inside[len(times) - 1 - times[::-1].argmax()])
+    before, after = int(us[first]) - start, start + _DAY_US - int(us[last])
+    spans = []
+    if before > _SILENCE_US:
+        detail = f"no trade for {before / 1e6:.1f} s from midnight to {_clock(us[first])}"
+        spans.append((first, first, detail))
+    if after > _SILENCE_US:
+        detail = f"no trade for {after / 1e6:.1f} s from {_clock(us[last])} to midnight"
+        spans.append((last, last, detail))
+    return spans
+
+
 def silence(day: PairDay) -> RuleResult:
     us = _column(day, "us")
     result = _result(
@@ -246,13 +273,27 @@ def silence(day: PairDay) -> RuleResult:
         lambda i: f"no trade for {(us[i + 1] - us[i]) / 1e6:.1f} s after {_clock(us[i])}",
         status="listed",
     )
+    edges = _edge_silences(us, _midnight(day))
+    unknown = (
+        "No trade time falls inside the day, so a silence at its start or end cannot be "
+        "judged."
+    )
+    if edges is None and result.status == "pass":
+        return _missing("silence", unknown)
+    if edges:
+        found = pd.DataFrame(edges, columns=result.spans.columns)
+        if len(result.spans):
+            found = pd.concat([result.spans, found])
+        result.spans = found.sort_values(["first_row", "last_row"], ignore_index=True)
+        result.status = "listed"
     if result.status == "listed":
         result.note = (
-            "Gaps of more than five minutes between trades. They are listed to be "
-            "known about; a quiet or halted market is not a fault in the file. If "
-            "time_in_day or time_order fails, a listed gap may come from those "
-            "damaged times."
-        )
+            "Stretches of more than five minutes without a trade, counting from "
+            "midnight to the first trade and from the last trade to midnight. They "
+            "are listed to be known about: a quiet or halted market is not a fault "
+            "in the file, but a file cut short looks the same. If time_in_day or "
+            "time_order fails, a listed gap may come from those damaged times."
+        ) + (f" {unknown}" if edges is None else "")
     return result
 
 

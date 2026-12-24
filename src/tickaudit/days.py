@@ -79,6 +79,29 @@ def _entries(folder: Path) -> list[str]:
         raise UnreadableFile(folder, f"cannot be listed: {error.strerror}")
 
 
+def _inside(path: Path, folder: Path) -> bool:
+    """Whether `path` is `folder` or under it, with links resolved."""
+    path = path.resolve()
+    # Compared as files, so that another spelling of the same folder is seen.
+    return any(p.exists() and os.path.samefile(p, folder) for p in (path, *path.parents))
+
+
+def _linked_folders(root: Path) -> list[Path]:
+    """The folders of the data layout that are links: spot, daily, views and pairs."""
+    daily = root / "spot" / "daily"
+    layout = [root / "spot", daily]
+    for view in ("trades", "aggTrades", "klines"):
+        layout.append(daily / view)
+        try:
+            pairs = list((daily / view).iterdir())
+        except OSError:  # its pair-days are reported as unreadable
+            continue
+        layout += pairs
+        if view == "klines":
+            layout += [pair / "1m" for pair in pairs]
+    return [p for p in layout if os.path.islink(p) and os.path.isdir(p)]
+
+
 def read_day(root: Path, pair: str, day: str) -> PairDay:
     """Read one pair-day. The trades file is required; the other two may be absent."""
     daily = Path(root) / "spot" / "daily"

@@ -10,6 +10,7 @@ import time
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from conftest import make_day
@@ -78,7 +79,8 @@ def test_listed_rows_are_not_flagged(tmp_path):
     line = _rows(tmp_path / "out/ledger.csv")[0]
     assert (line["rows_flagged"], line["silence"], line["agg_ids"]) == ("0", "0", "")
     silence = [r for r in _rows(tmp_path / "out/rules.csv") if r["rule"] == "silence"][0]
-    assert (silence["status"], silence["spans"], silence["rows_covered"]) == ("listed", "1", "2")
+    # The ten minutes, and the rest of the day after the last trade.
+    assert (silence["status"], silence["spans"], silence["rows_covered"]) == ("listed", "2", "3")
     flag = _rows(tmp_path / "out/flags.csv")[0]
     assert list(flag) == ["pair", "day", "rule", "status", "first_row", "last_row", "detail"]
     assert (flag["status"], flag["first_row"], flag["last_row"]) == ("listed", "299", "300")
@@ -93,7 +95,9 @@ def test_trades_only_folder(tmp_path):
     assert list(status) == RULES
     assert [status[rule] for rule in CROSS] == ["missing"] * 4
     summary = (tmp_path / "out/summary.md").read_text()
-    assert "cannot tell whether" in summary and "cut short" in summary
+    assert "cannot tell a file cut short from a quiet market" in summary
+    assert "`silence`, where it can be checked, lists" in summary
+    assert "a shorter one goes unnoticed" in summary
     assert "not checked: " in summary and "agg_ids" in summary
     assert "clean" not in summary.lower() and "all 11 rules passed" not in summary
     assert "count from 0" in summary and "left out" not in summary
@@ -503,7 +507,7 @@ def test_found_and_audited_and_no_bare_none(tmp_path):
 def test_rows_of_a_gap_are_explained_at_the_top(tmp_path):
     report.write([], tmp_path)
     top = (tmp_path / "summary.md").read_text().split("## Result")[0]
-    assert "on either side of it" in top
+    assert "on either side of it, or the one trade beside it at the start or end" in top
 
 
 def test_long_notes_are_cut_at_a_word_but_not_the_grid_note(tmp_path):
@@ -562,6 +566,8 @@ def test_ctrl_c_ends_with_one_line(tmp_path):
     tests = Path(__file__).parent
     script = (
         f"import sys; sys.path[:0] = [{str(tests.parent / 'src')!r}, {str(tests)!r}]\n"
+        # A shell's background job starts with Ctrl-C ignored, and hands that on.
+        "import signal; signal.signal(signal.SIGINT, signal.default_int_handler)\n"
         "import test_audit\n"
         "from tickaudit import audit, cli\n"
         "audit._audit_day = test_audit._sleeps\n"
@@ -582,3 +588,98 @@ def test_ctrl_c_ends_with_one_line(tmp_path):
         if command.poll() is None:
             os.killpg(command.pid, signal.SIGKILL)
     assert (command.returncode, out, err) == (130, "", "tickaudit: stopped\n")
+
+
+def _leads(n):
+    return pd.DataFrame(
+        {
+            "pair": "AAAUSDT", "day": DAYS[0], "row": range(n), "id": range(100, 100 + n),
+            "score": [0.9 + i / 1000 for i in range(n)],
+            "reasons": ["" if i == n - 1 else f"reason {i}" for i in range(n)],
+        }
+    )
+
+
+def _day_leads(pairs):
+    """Three leads for each pair, the highest one not first."""
+    rows = [
+        (pair, DAYS[0], row, 100 + row, score, "" if score == 0.93 else f"why {row}")
+        for pair in pairs
+        for row, score in ((1, 0.91), (2, 0.93), (3, 0.92))
+    ]
+    columns = ["pair", "day", "row", "id", "score", "reasons"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def _audits(pairs):
+    none = np.zeros(100, bool)
+    return [audit.DayAudit(p, DAYS[0], 100, [], None, flagged=none) for p in pairs]
+
+
+def test_the_summary_shows_the_highest_lead_of_each_pair_day(tmp_path):
+    pairs = [f"P{i:02}" for i in range(33)]
+    leads = _day_leads(pairs).iloc[::-1]  # the order shown is pair and day
+    report.write(_audits(pairs), tmp_path, leads=leads)
+    said = _section((tmp_path / "summary.md").read_text(), "Leads from the learned")
+    rows = [line for line in said.splitlines() if line.startswith("- P")]
+    assert rows[0] == "- P00 2026-07-01, row 2, trade id 102, score 0.93000000"
+    assert [line.split()[1] for line in rows] == pairs[:30]
+    assert said.count("  - no feature raised the score") == 30 and "why 3" not in said
+    assert "99 leads; leads.csv has them all" in said
+    assert "of each pair-day that has any, for the first 30 of them. A score" in said
+    assert "3 more pair-days with leads left out here" in said
+    assert "upwards for a purchase by the taker and downwards for a sale" in said
+    assert len(_rows(tmp_path / "leads.csv")) == 99
+    report.write(_audits(pairs[:2]), tmp_path, leads=_day_leads(pairs[:2]))
+    summary = (tmp_path / "summary.md").read_text()
+    assert "left out here" not in summary and "for the first" not in summary
+    assert "of each pair-day that has any. A score" in summary
+
+
+def test_each_day_of_a_pair_has_its_highest_lead_shown(tmp_path):
+    second = _day_leads(["AAAUSDT"]).assign(day=DAYS[1])
+    leads = pd.concat([_day_leads(["AAAUSDT"]), second], ignore_index=True)
+    none = np.zeros(100, bool)
+    audits = [
+        audit.DayAudit("AAAUSDT", day, 100, [], None, flagged=none) for day in DAYS[:2]
+    ]
+    report.write(audits, tmp_path, leads=leads)
+    lines = (tmp_path / "summary.md").read_text().splitlines()
+    rows = [line.split()[2] for line in lines if line.startswith("- AAAUSDT 2026")]
+    assert rows == [f"{day}," for day in DAYS[:2]]
+
+
+def test_nothing_is_said_about_rows_where_there_are_no_leads(tmp_path):
+    report.write(_audits(["AAAUSDT"]), tmp_path, leads=_day_leads([]))
+    said = _section((tmp_path / "summary.md").read_text(), "Leads from the learned")
+    assert said.endswith("No leads.") and "a rule flagged" not in said
+
+
+def _scores(auc, pairs):
+    return pd.DataFrame(
+        {"pair": pairs, "day": DAYS[0], "auc": auc, "top_features": "x"}
+    )
+
+
+def test_a_long_day_check_shows_the_highest_scores_in_order(tmp_path):
+    pairs = [f"P{i:03}" for i in range(70)]
+    auc = [(i * 37 % 70) / 100 for i in range(70)]  # all different, in no order
+    report.write([], tmp_path, day_scores=_scores(auc, pairs))
+    said = _section((tmp_path / "summary.md").read_text(), "Day check")
+    shown = [line.split()[1] for line in said.splitlines() if line.startswith("| P0")]
+    assert shown == [p for p, score in zip(pairs, auc) if score >= 0.10]
+    assert "10 pair-days left out of this table; days.csv has them all." in said
+    assert "side by side in days.csv" in said and "only two days" not in said
+    report.write([], tmp_path, day_scores=_scores(auc[:60], pairs[:60]))
+    said = (tmp_path / "summary.md").read_text()
+    assert "side by side here" in said and "left out of this table" not in said
+
+
+@pytest.mark.parametrize("auc", [[0.9, 0.9], [0.9, np.nan]])
+def test_a_pair_of_two_days_is_said_to_compare_them(tmp_path, auc):
+    scores = _scores(auc, "AAAUSDT")
+    scores.attrs["why"] = {("AAAUSDT", DAYS[0]): "x"} if np.isnan(auc[1]) else {}
+    report.write([], tmp_path, day_scores=scores)
+    summary = (tmp_path / "summary.md").read_text()
+    assert "a score is one day compared with the other" in summary
+    assert "each is compared" not in summary
