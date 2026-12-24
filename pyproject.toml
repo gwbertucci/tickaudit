@@ -7,15 +7,17 @@ name = "tickaudit"
 version = "0.1.0"
 description = "Audits files of exchange trades with exact rules and a learned detector."
 requires-python = ">=3.11"
+readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "DATA-LICENCE.md"]
 dependencies = ["numpy", "pandas", "pyarrow", "scikit-learn", "lightgbm"]
 
 [project.scripts]
 tickaudit = "tickaudit.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest"]
+agent = ["mcp>=2,<3"]
+test = ["pytest", "mcp>=2,<3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -19,7 +19,16 @@ import pandas as pd
 
 from tickaudit import windows
 from tickaudit.crossfile import CROSS
-from tickaudit.days import PairDay, UnreadableFile, _find, _read_trades, find_days, read_day
+from tickaudit.days import (
+    PairDay,
+    UnreadableFile,
+    _error_text,
+    _find,
+    _read_trades,
+    _stems,
+    find_days,
+    read_day,
+)
 from tickaudit.result import RuleResult
 from tickaudit.rules import SINGLE, flagged_rows
 
@@ -87,9 +96,8 @@ def _worker(
     try:
         audit = audit_day(root, pair, day)
     except Exception as error:
-        # An OSError's own text holds the whole path.
-        what = getattr(error, "strerror", None) or error
-        audit = DayAudit(pair, day, 0, [], f"{type(error).__name__}: {what}")
+        said = f"{type(error).__name__}: {_error_text(error)}"
+        audit = DayAudit(pair, day, 0, [], said)
     pipe.send(audit)
 
 
@@ -108,14 +116,8 @@ def _size(path: Path | None) -> int:
 
 def _estimate(root: Path, pair: str, day: str) -> int:
     """The expected peak memory of auditing one pair-day, in bytes; 0 if unknown."""
-    daily = Path(root) / "spot" / "daily"
-    stems = (
-        daily / "trades" / pair / f"{pair}-trades-{day}",
-        daily / "aggTrades" / pair / f"{pair}-aggTrades-{day}",
-        daily / "klines" / pair / "1m" / f"{pair}-1m-{day}",
-    )
     try:
-        files = [_find(stem) for stem in stems]
+        files = [_find(stem) for stem in _stems(root, pair, day)]
     except UnreadableFile:  # reported when the day is read
         return 0
     return BASE_BYTES + PEAK_PER_BYTE * sum(map(_size, files))
@@ -256,7 +258,7 @@ def _load_libraries() -> None:
 
 
 def _trades_only(root: Path, pair: str, day: str) -> PairDay:
-    stem = Path(root) / "spot" / "daily" / "trades" / pair / f"{pair}-trades-{day}"
+    stem = _stems(root, pair, day)[0]
     path = _find(stem)
     if path is None:
         raise UnreadableFile(
@@ -317,7 +319,7 @@ def fit_days(days: list[PairDay]) -> Fitted:
 
     clean = {(day.pair, day.day): detector.clean_rows(day) for day in days}
     try:
-        models = detector.fit_folds(days, clean=clean)
+        models = detector.fit_folds(days, clean)
     except ValueError as error:
         raise Refused(str(error))
     return Fitted(days, clean, models)
@@ -347,9 +349,7 @@ def learn(
         fitted = fit_days(read_days(root, audits))
     days, models = fitted.days, fitted.models
     scores = detector.score_folds(
-        days,
-        models=models,
-        rows={key: np.flatnonzero(mask) for key, mask in eligible.items()},
+        days, models, {key: np.flatnonzero(mask) for key, mask in eligible.items()}
     )
     found = []
     for day in days:

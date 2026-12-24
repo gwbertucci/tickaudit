@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 from conftest import make_day
+from slow import ranks
 from tickaudit import audit, benchmark, cli, daycheck, detector, faults, fetch, windows
 from tickaudit.days import read_day
 from tickaudit.result import RuleResult
@@ -327,8 +328,8 @@ def test_same_path_as_audit(ran, data):
 
 
 def test_every_scored_column_recounted(ran, data, tmp_path, monkeypatch):
-    """From a second planting of the same seed, through the detector's own functions:
-    `score_folds` with each set of models the run fitted, `isolation`, `robust_z`.
+    """From a second planting of the same seed: the models the run fitted, one at a
+    time and ranked by plain Python, forests fitted again, and `robust_z`.
     """
     truth = faults.plant(data, tmp_path / "copy", PAIRS, DAYS, per_kind=1, seed=0)
     fitted = ran["seen"]["fit_days"][0][2]
@@ -346,23 +347,35 @@ def test_every_scored_column_recounted(ran, data, tmp_path, monkeypatch):
         for d in fitted.days
     }
 
+    def ranked(scorers, among=references):
+        """`scorers` holds, by held-out day, functions of the features."""
+        out = {}
+        for day in fitted.days:
+            key = day.pair, day.day
+            step = detector.price_step(full[day.day][0].steps, day)
+            out[key] = ranks(day, step, scorers[day.day], rows[key], among[key])
+        return out
+
     def scored(models, among=references):
-        return detector.score_folds(
-            fitted.days, models=models, rows=rows, reference=among
-        )
+        predict = {
+            held: [model.booster.predict for model in fold]
+            for held, fold in models.items()
+        }
+        return ranked(predict, among)
 
     def pick(models, some):
         return {held: fold[some] for held, fold in models.items()}
 
-    forests = [
-        detector.isolation(fitted.days, seed, rows, references) for seed in range(5)
-    ]
+    again = [detector.fit_forests(fitted.days, [seed], clean) for seed in range(5)]
+    forests = {
+        held: [detector.forest_scorer(one[held][0]) for one in again] for held in DAYS
+    }
     scores = {
         "detector": scored(full),
         "two": scored(pick(full, slice(0, 2)), samples),
         **{f"seed{i}": scored(pick(full, slice(i, i + 1))) for i in range(5)},
         **{removed: scored(models, samples) for removed, models in refits.items()},
-        "forest": {key: sum(f[key] for f in forests) / 5 for key in rows},
+        "forest": ranked(forests),
         "z": {(d.pair, d.day): detector.robust_z(d) for d in fitted.days},
     }
     hits, alarms, pair_alarms = {}, {}, {}
@@ -618,7 +631,7 @@ def test_a_day_is_read_at_its_pairs_step_too(data, monkeypatch):
     monkeypatch.setattr(detector, "raw_scores", recorded)
     fitted = audit.Fitted([day], {KEY: np.ones(len(day.trades), bool)}, {KEY[1]: [Fake()]})
     truth = _truth((*KEY, 100, 100))
-    forests = {KEY[1]: ({}, [])}
+    forests = {KEY[1]: []}
     with pytest.raises(_Enough):
         benchmark._score_day(day, truth, fitted, {}, forests, np.random.default_rng(0))
     assert steps == [10**8]
@@ -626,8 +639,7 @@ def test_a_day_is_read_at_its_pairs_step_too(data, monkeypatch):
 
 def test_the_five_seeds_are_named_once():
     assert list(windows.SEEDS) == [0, 1, 2, 3, 4]
-    for function in (detector.fit_folds, detector.score_folds):
-        assert function.__defaults__[0] is windows.SEEDS
+    assert detector.fit_folds.__defaults__[0] is windows.SEEDS
     assert not hasattr(benchmark, "SEEDS") and not hasattr(benchmark, "methods")
 
 
@@ -788,6 +800,8 @@ def test_what_is_said_under_the_table(ran):
         "a fixed budget of one lead per 10,000 rows",
         "as if the faults were independent",
         "Binance does not endorse this work",
+        "names every trade of a minute whose candle does not fit",
+        "tells which minute is wrong, not which trade",
     ):
         assert said in text, said
     for sentence in text.replace("not a proven error", "").split(". "):

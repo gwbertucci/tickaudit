@@ -19,11 +19,11 @@ from tickaudit.days import (
     _inside,
     _linked_folders,
     _read_trades,
+    _stems,
 )
 from tickaudit.rules import infer_step
-from tickaudit.units import SCALE
+from tickaudit.units import DAY_US, SCALE
 
-_DAY_US = 86_400_000_000
 _SHIFT_US = 2_000_000
 _REPLAY_BACK = 200
 # Tries at finding a place for one fault before giving up.
@@ -167,7 +167,7 @@ def _foreign(clean, rows, rng):
 
 def _time_shift(clean, rows, rng):
     us = clean.us[rows.start : rows.stop]
-    end = (us[0] // _DAY_US + 1) * _DAY_US
+    end = (us[0] // DAY_US + 1) * DAY_US
     if us.max() + _SHIFT_US >= end:
         return {}
     # Two seconds in the file's own unit, microseconds or milliseconds.
@@ -392,12 +392,7 @@ def _check_out(root: Path, out: Path) -> Path:
 
 def _views(root: Path, pair: str, day: str) -> list[Path | None]:
     """The trades, aggTrades and klines files of one pair-day."""
-    daily = root / "spot" / "daily"
-    return [
-        _find(daily / "trades" / pair / f"{pair}-trades-{day}"),
-        _find(daily / "aggTrades" / pair / f"{pair}-aggTrades-{day}"),
-        _find(daily / "klines" / pair / "1m" / f"{pair}-1m-{day}"),
-    ]
+    return list(map(_find, _stems(root, pair, day)))
 
 
 def _plant_day(

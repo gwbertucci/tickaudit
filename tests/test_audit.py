@@ -116,7 +116,54 @@ def test_all_three_views_do_not_say_cut_short(tmp_path):
     assert _run(data, tmp_path / "out") == 0
     summary = (tmp_path / "out/summary.md").read_text()
     assert "all 11 rules passed" in summary and "cut short" not in summary
-    assert len(summary.splitlines()) < 30
+    assert len(summary.split("## What each rule checks")[0].rstrip().splitlines()) < 30
+
+
+def _set(path, column, value):
+    """Every line with `value` in this column; a function is given the line's number."""
+    lines = [line.split(",") for line in path.read_text().splitlines()]
+    for i, fields in enumerate(lines):
+        fields[column] = str(value(i) if callable(value) else value)
+    path.write_text("".join(",".join(fields) + "\n" for fields in lines))
+
+
+def _reverse(path):
+    path.write_text("".join(reversed(path.read_text().splitlines(keepends=True))))
+
+
+# What report.UNCHECKED and the README say that no rule checks, a change of each.
+NOT_CHECKED = {
+    "aggregated numbers all the same": lambda t, a, c: _set(a, 0, 7),
+    "aggregated numbers random": lambda t, a, c: _set(a, 0, lambda i: i * 7919 % 1000),
+    "best match in the trades": lambda t, a, c: _set(t, 6, False),
+    "best match in the aggregated trades": lambda t, a, c: _set(a, 7, False),
+    "closing times": lambda t, a, c: _set(c, 6, 0),
+    "last column of the candles": lambda t, a, c: _set(c, 11, lambda i: i * 1.5),
+    "order of the aggregated trades": lambda t, a, c: _reverse(a),
+    "order of the candles": lambda t, a, c: _reverse(c),
+    "opening time within its minute": lambda t, a, c: _edit(
+        c, {5: {0: str(int(c.read_text().splitlines()[5].split(",")[0]) + 59_999_999)}}
+    ),
+}
+
+
+@pytest.mark.parametrize("change", NOT_CHECKED)
+def test_what_no_rule_checks_is_said(tmp_path, change):
+    data = make_day(tmp_path / "data", n=5000, whole_day=True)
+    daily, name = data / "spot/daily", f"AAAUSDT-{{}}-{DAYS[0]}.csv"
+    files = (
+        _trades(data),
+        daily / "aggTrades/AAAUSDT" / name.format("aggTrades"),
+        daily / "klines/AAAUSDT/1m" / name.format("1m"),
+    )
+    before = [path.read_text() for path in files]
+    NOT_CHECKED[change](*files)
+    assert [path.read_text() for path in files] != before
+    assert _run(data, tmp_path / "out") == 0
+    summary = (tmp_path / "out/summary.md").read_text()
+    assert "all 11 rules passed" in summary
+    last = _section(summary, "What each rule checks")
+    assert last.endswith(f"No rule checks {report.UNCHECKED}.")
 
 
 def test_bad_file_does_not_stop_the_rest(tmp_path):
@@ -151,7 +198,37 @@ def test_unreadable_aggtrades_beside_good_trades(tmp_path):
     assert _run(data, tmp_path / "out") == 1
     line = _rows(tmp_path / "out/ledger.csv")[0]
     assert line["rows_read"] == "" and aggs.name in line["error"]
-    assert "the file is empty" in line["error"]
+    hint = "(move this file away to audit the pair-day without it)"
+    assert line["error"].endswith(f"the file is empty {hint}")
+    assert line["error"] in (tmp_path / "out/summary.md").read_text()
+    aggs.unlink()  # as the message says
+    assert _run(data, tmp_path / "out") == 0
+
+
+def test_text_from_a_damaged_file_is_quoted_in_the_report(tmp_path):
+    data = make_day(tmp_path / "data", views=("trades",))
+    lines = _trades(data).read_text().splitlines()
+    lines[3] = "**sound**\x1b[31m\x07"
+    _trades(data).write_text("\n".join(lines) + "\n")
+    assert _run(data, tmp_path / "out") == 1
+    for name in report.FILES[:4]:
+        text = (tmp_path / "out" / name).read_text()
+        assert text.replace("\n", "").isprintable(), name
+    summary = (tmp_path / "out/summary.md").read_text()
+    said = _rows(tmp_path / "out/ledger.csv")[0]["error"]
+    assert "not the expected CSV: '" in said and "**sound**\\x1b[31m\\x07'" in said
+    assert f"- AAAUSDT {DAYS[0]}: {said}\n" in summary
+
+
+def test_an_error_nobody_foresaw_is_quoted_too(tmp_path, monkeypatch):
+    make_day(tmp_path, views=("trades",))
+    monkeypatch.setattr(audit, "_audit_day", _says_too_much)
+    error = audit.audit_folder(tmp_path)[0].error
+    assert error.startswith("ValueError: 'sound\\x1b[31m x") and len(error) < 250
+
+
+def _says_too_much(root, pair, day):
+    raise ValueError("sound\x1b[31m " + "x" * 5000)
 
 
 def test_exit_status(tmp_path, capsys):
@@ -161,6 +238,87 @@ def test_exit_status(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert "1 pair-day" in printed and "1 with failures" in printed
     assert "summary.md" in printed and len(printed.splitlines()) <= 4
+
+
+def test_the_terminal_says_what_is_listed_and_not_checked(tmp_path, capsys):
+    data = make_day(tmp_path / "data", n=5000, whole_day=True)
+    assert _run(data, tmp_path / "out") == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "1 pair-day, 0 with failures" and len(printed) == 2
+    make_day(data, day=DAYS[1], n=5000, whole_day=True, views=("trades", "aggTrades"))
+    assert _run(data, tmp_path / "out") == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[1] == "1 with rules that could not be checked: see the summary"
+    make_day(data, day=DAYS[2], views=("trades",))  # ends long before midnight
+    assert _run(data, tmp_path / "out") == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "3 pair-days, 0 with failures"
+    assert printed[1] == (
+        "1 with something listed, 2 with rules that could not be checked: see the summary"
+    )
+
+
+def test_the_help_of_audit_says_the_exit_statuses(capsys):
+    assert cli.main(["audit", "--help"]) == 0
+    said = " ".join(capsys.readouterr().out.split())
+    assert "0 when the audit was done, even where rules failed" in said
+    assert "1 when a pair-day could not be audited or has no trades file" in said
+    assert "2 for wrong use, which includes a folder" in said
+
+
+def _lost(data, days, views=("aggTrades",), pair="AAAUSDT"):
+    """Pair-days that have other files and no trades file."""
+    for day in days:
+        make_day(data, pair=pair, day=day, n=2, views=views)
+
+
+def test_a_pair_day_without_its_trades_file_is_named(tmp_path, capsys):
+    data = make_day(tmp_path / "data")
+    _lost(data, DAYS[1:2], ("aggTrades", "klines"))
+    _lost(data, DAYS[:1], ("klines",), "BBBUSDT")
+    assert _run(data, tmp_path / "out") == 1
+    names = f"AAAUSDT {DAYS[1]}, BBBUSDT {DAYS[0]}"
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "1 pair-day, 0 with failures"
+    assert f"2 more have no trades file and were not audited: {names}" in printed
+    top = (tmp_path / "out/summary.md").read_text().split("Audited: ")[0]
+    assert "Found: 1 pair-day (" in top
+    assert (
+        "No trades file was found for 2 more pair-days, which have aggregated trades or "
+        f"candles: {names}. They were not audited, and nothing below covers them."
+    ) in top
+    assert [line["day"] for line in _rows(tmp_path / "out/ledger.csv")] == DAYS[:1]
+
+    (data / "spot/daily/klines/BBBUSDT/1m" / f"BBBUSDT-1m-{DAYS[0]}.csv").unlink()
+    assert _run(data, tmp_path / "out") == 1
+    printed = capsys.readouterr().out
+    assert f"1 more has no trades file and was not audited: AAAUSDT {DAYS[1]}\n" in printed
+    summary = (tmp_path / "out/summary.md").read_text()
+    assert "for 1 more pair-day, which has" in summary and "nothing below covers it." in summary
+
+
+def test_at_most_thirty_pair_days_without_a_trades_file_are_named(tmp_path, capsys):
+    data = make_day(tmp_path / "data")
+    _lost(data, [f"2025-01-{i:02}" for i in range(1, 32)] + ["2025-02-01"])
+    assert _run(data, tmp_path / "out") == 1
+    for text in (capsys.readouterr().out, (tmp_path / "out/summary.md").read_text()):
+        assert "AAAUSDT 2025-01-30 and 2 more" in text and "2025-01-31" not in text
+
+
+def test_a_folder_without_any_trades_file_is_refused(tmp_path, capsys):
+    data = make_day(tmp_path / "data", views=("aggTrades",))
+    assert _run(data, tmp_path / "out") == 2
+    assert "no pair-days with a trades file" in capsys.readouterr().err
+    make_day(data, pair="BBBUSDT")
+    folder = data / "spot/daily/aggTrades/AAAUSDT"
+    folder.chmod(0)
+    try:
+        assert _run(data, tmp_path / "out") == 2
+    finally:
+        folder.chmod(0o755)
+    said = capsys.readouterr().err
+    assert "aggTrades/AAAUSDT: cannot be listed" in said and len(said.splitlines()) == 1
+    assert not (tmp_path / "out").exists()
 
 
 def test_default_out_is_reports(tmp_path, monkeypatch):
@@ -256,7 +414,7 @@ def _first_day_last(root, pair, day):
 
 @pytest.mark.parametrize(
     "broken, said",
-    [(_raises_on_august, "ZeroDivisionError: made to fail"), (_dies_on_august, "exit code 7")],
+    [(_raises_on_august, "ZeroDivisionError: 'made to fail'"), (_dies_on_august, "exit code 7")],
 )
 def test_a_crash_in_one_day(tmp_path, monkeypatch, broken, said):
     for day in DAYS:
@@ -334,6 +492,38 @@ def test_summary_stays_bounded_when_everything_is_wrong(tmp_path):
     assert "left out" in summary
 
 
+def test_a_long_table_keeps_the_doubtful_days(tmp_path):
+    """Failed or not audited, then listed or not checked in full, then passed."""
+    spans = pd.DataFrame({"first_row": [0], "last_row": [1], "detail": ["x"]})
+
+    def day(pair, status, rule="silence", note=""):
+        results = [RuleResult("positive", "pass", spans[:0], "")]
+        results.append(RuleResult(rule, status, spans, note))
+        spanned, covered = {"positive": 0, rule: 1}, {"positive": 0, rule: 2}
+        return audit.DayAudit(pair, DAYS[0], 100, results, None, spanned, covered)
+
+    doubtful = [
+        day("X1", "listed"),
+        day("X2", "missing", "agg_ids"),
+        day("X3", "pass", "grid", "Inferred steps: price 0.01, quantity unknown."),
+        day("X4", "fail", "trade_ids"),
+        audit.DayAudit("X5", DAYS[0], 0, [], "empty", unreadable=True),
+    ]
+    sound = [day(f"P{i:02}", "pass") for i in range(65)]
+
+    def shown(audits):
+        report.write(audits, tmp_path)
+        table = _section((tmp_path / "summary.md").read_text(), "Result")
+        return [line.split()[1] for line in table.splitlines()[2:] if line[0:1] == "|"]
+
+    assert shown(sound + doubtful) == [f"P{i:02}" for i in range(55)] + [
+        "X1", "X2", "X3", "X4", "X5"
+    ]
+    # Where not even the doubtful ones fit, those that failed do.
+    listed = [day(f"L{i:02}", "listed") for i in range(65)]
+    assert shown(listed + doubtful)[-2:] == ["X4", "X5"]
+
+
 def test_a_cut_listing_is_stated_as_cut(tmp_path):
     spans = pd.DataFrame({"first_row": [0], "last_row": [1], "detail": ["quiet"]})
     day = audit.DayAudit(
@@ -402,6 +592,16 @@ def _cannot_open(root, pair, day):
     open(root / "not there")
 
 
+def test_an_output_folder_that_is_a_loop_of_links(tmp_path, capsys):
+    data = make_day(tmp_path / "data")
+    (tmp_path / "one").symlink_to(tmp_path / "two")
+    (tmp_path / "two").symlink_to(tmp_path / "one")
+    for out in (tmp_path / "one", tmp_path / "one" / "below"):
+        assert _run(data, out) == 2
+        said = capsys.readouterr().err
+        assert len(said.splitlines()) == 1 and "--out" in said and "cannot be" in said
+
+
 def _never_audit(*args, **kwargs):
     raise AssertionError("audited although the report cannot be written")
 
@@ -430,7 +630,7 @@ def test_an_output_folder_that_cannot_be_written(tmp_path, monkeypatch, capsys, 
 def test_a_write_that_fails_afterwards_is_one_line(tmp_path, monkeypatch, capsys):
     data = make_day(tmp_path / "data")
 
-    def full(audits, out):
+    def full(audits, out, **how):
         raise OSError(28, "No space left on device", str(out / "flags.csv"))
 
     monkeypatch.setattr(report, "write", full)

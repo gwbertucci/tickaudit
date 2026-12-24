@@ -1,9 +1,11 @@
 """Reading pair-days from a folder in Binance's own layout."""
 
+import errno
 import os
 import re
 import stat
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +31,10 @@ _SCAN = 1 << 22
 # A median time below this is in milliseconds, otherwise in microseconds.
 _MS_BELOW = 10**14
 
+# Characters of an error's own text that are repeated. With the name of the file and the
+# advice it fits in what the summary shows of a reason.
+_QUOTED = 90
+
 
 class UnreadableFile(Exception):
     """A file that is there but cannot be read, or a trades file that is not."""
@@ -51,22 +57,64 @@ class PairDay:
     candles: pd.DataFrame | None
 
 
+def _error_text(error: Exception) -> str:
+    """What an error says, in quotes where the text may repeat a file: on one line,
+    control codes spelled out, and cut.
+    """
+    # The system's own words. The whole text of an OSError holds the whole path.
+    if why := getattr(error, "strerror", None):
+        return why
+    text = repr(" ".join(str(error).split()))
+    if len(text) <= _QUOTED:
+        return text
+    return f"{text[: _QUOTED - 4]}...{text[0]}"
+
+
+def _stems(root: Path, pair: str, day: str) -> tuple[Path, Path, Path]:
+    """The paths of a pair-day's trades, aggregated trades and candles, each without
+    its `.zip` or `.csv`.
+    """
+    daily = Path(root) / "spot" / "daily"
+    return (
+        daily / "trades" / pair / f"{pair}-trades-{day}",
+        daily / "aggTrades" / pair / f"{pair}-aggTrades-{day}",
+        daily / "klines" / pair / "1m" / f"{pair}-1m-{day}",
+    )
+
+
+def _listed(root: Path, pair: str, view: int) -> set[tuple[str, str]]:
+    """Every (pair, day) of `pair` with a file of this view, by its place in `_stems`."""
+    stem = _stems(root, pair, "")[view]
+    name = re.compile(rf"{re.escape(stem.name)}(\d{{4}}-\d{{2}}-\d{{2}})\.(zip|csv)")
+    found = map(name.fullmatch, _entries(stem.parent))
+    return {(pair, match[1]) for match in found if match}
+
+
 def find_days(root: Path) -> list[tuple[str, str]]:
     """Every (pair, day) that has a trades file, sorted. Other entries are ignored.
 
     A trades folder that is there but cannot be listed raises UnreadableFile: the
     days left out could not be named.
     """
-    trades = Path(root) / "spot" / "daily" / "trades"
+    pairs = _entries(Path(root) / "spot" / "daily" / "trades")
+    return sorted(set().union(*(_listed(root, pair, 0) for pair in pairs)))
+
+
+def without_trades(root: Path) -> list[tuple[str, str]]:
+    """Every (pair, day) that has aggregated trades or candles and no trades file,
+    sorted. A folder that cannot be listed raises UnreadableFile, unless the pair has a
+    trades file: reading that day then says so.
+    """
+    having = set(find_days(root))
     found = set()
-    for pair in _entries(trades):
-        for entry in _entries(trades / pair):
-            name = re.fullmatch(
-                rf"{re.escape(pair)}-trades-(\d{{4}}-\d{{2}}-\d{{2}})\.(zip|csv)", entry
-            )
-            if name:
-                found.add((pair, name[1]))
-    return sorted(found)
+    for view, folder in ((1, "aggTrades"), (2, "klines")):
+        for pair in _entries(Path(root) / "spot" / "daily" / folder):
+            try:
+                found |= _listed(root, pair, view)
+            except UnreadableFile:
+                if all(pair != other for other, _ in having):
+                    raise
+    return sorted(found - having)
 
 
 def _entries(folder: Path) -> list[str]:
@@ -81,7 +129,10 @@ def _entries(folder: Path) -> list[str]:
 
 def _inside(path: Path, folder: Path) -> bool:
     """Whether `path` is `folder` or under it, with links resolved."""
-    path = path.resolve()
+    try:
+        path = path.resolve()
+    except RuntimeError:  # a loop of links, before Python 3.13
+        raise OSError(errno.ELOOP, os.strerror(errno.ELOOP))
     # Compared as files, so that another spelling of the same folder is seen.
     return any(p.exists() and os.path.samefile(p, folder) for p in (path, *path.parents))
 
@@ -104,20 +155,29 @@ def _linked_folders(root: Path) -> list[Path]:
 
 def read_day(root: Path, pair: str, day: str) -> PairDay:
     """Read one pair-day. The trades file is required; the other two may be absent."""
-    daily = Path(root) / "spot" / "daily"
-    trades = _find(daily / "trades" / pair / f"{pair}-trades-{day}")
+    stem = _stems(root, pair, day)[0]
+    trades, aggs, candles = map(_find, _stems(root, pair, day))
     if trades is None:
-        missing = daily / "trades" / pair / f"{pair}-trades-{day}.zip"
+        missing = stem.with_name(f"{stem.name}.zip")
         raise UnreadableFile(missing, "there is no trades file, as .zip or .csv")
-    aggs = _find(daily / "aggTrades" / pair / f"{pair}-aggTrades-{day}")
-    candles = _find(daily / "klines" / pair / "1m" / f"{pair}-1m-{day}")
     return PairDay(
         pair,
         day,
         _read_trades(trades),
-        None if aggs is None else _read_aggs(aggs),
-        None if candles is None else _read_candles(candles),
+        _second(_read_aggs, aggs),
+        _second(_read_candles, candles),
     )
+
+
+def _second(read: Callable, path: Path | None) -> pd.DataFrame | None:
+    """A file that an audit can do without, which a damaged one's reason says."""
+    if path is None:
+        return None
+    try:
+        return read(path)
+    except UnreadableFile as error:
+        advice = "(move this file away to audit the pair-day without it)"
+        raise UnreadableFile(path, f"{error.reason} {advice}")
 
 
 def _find(stem: Path) -> Path | None:
@@ -160,9 +220,9 @@ def _contents(path: Path) -> bytes:
         raise
     # Damage surfaces as many unrelated types (zlib, lzma, Unicode, struct ...).
     except Exception as error:
-        # An OSError's own text holds the whole path.
-        what = getattr(error, "strerror", None) or error
-        raise UnreadableFile(path, f"cannot be opened, damaged or truncated: {what}")
+        raise UnreadableFile(
+            path, f"cannot be opened, damaged or truncated: {_error_text(error)}"
+        )
     if data is None:
         raise UnreadableFile(path, f"the zip holds {len(names)} files, not one")
     if not data:
@@ -194,7 +254,7 @@ def _parse(path: Path, data: bytes, names: list[str], types: dict) -> pa.Table:
     except pa.ArrowMemoryError:
         raise
     except pa.ArrowException as error:
-        raise UnreadableFile(path, f"not the expected CSV: {error}")
+        raise UnreadableFile(path, f"not the expected CSV: {_error_text(error)}")
     for name in names:
         if table[name].null_count:
             raise UnreadableFile(path, f"column {name} has empty values")
@@ -224,8 +284,17 @@ def _amounts(path: Path, table: pa.Table, name: str) -> np.ndarray:
         raise UnreadableFile(path, f"column {name}: {error}")
 
 
-def _microseconds(time: np.ndarray) -> np.ndarray:
-    return time * 1000 if np.median(time) < _MS_BELOW else time.copy()
+def _microseconds(path: Path, time: np.ndarray) -> np.ndarray:
+    if np.median(time) >= _MS_BELOW:
+        return time.copy()
+    most = (2**63 - 1) // 1000
+    if (large := (time > most) | (time < -most)).any():
+        raise UnreadableFile(
+            path,
+            f"the time {time[large][0]} is too large, in a file whose times are in "
+            "milliseconds",
+        )
+    return time * 1000
 
 
 def _read_trades(path: Path) -> pd.DataFrame:
@@ -240,7 +309,7 @@ def _read_trades(path: Path) -> pd.DataFrame:
             "id": table["id"].to_numpy(),
             **{n: _amounts(path, table, n) for n in ("price", "qty", "quote")},
             "time": time,
-            "us": _microseconds(time),
+            "us": _microseconds(path, time),
             "maker": table["maker"].to_numpy(),
         }
     )
@@ -261,7 +330,7 @@ def _read_aggs(path: Path) -> pd.DataFrame:
             "first_id": table["first_id"].to_numpy(),
             "last_id": table["last_id"].to_numpy(),
             "time": time,
-            "us": _microseconds(time),
+            "us": _microseconds(path, time),
             "maker": table["maker"].to_numpy(),
         }
     )
@@ -277,6 +346,6 @@ def _read_candles(path: Path) -> pd.DataFrame:
         "quote_volume", "count", "taker_volume", "taker_quote",
     ]
     columns = {n: _amounts(path, table, n) for n in order if n not in ("minute", "count")}
-    columns["minute"] = _microseconds(table["open_time"].to_numpy()) // 60_000_000
+    columns["minute"] = _microseconds(path, table["open_time"].to_numpy()) // 60_000_000
     columns["count"] = table["count"].to_numpy()
     return pd.DataFrame({name: columns[name] for name in order})

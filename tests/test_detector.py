@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 from conftest import make_day
-from tickaudit import detector, windows
+from tickaudit import audit, detector, windows
 from tickaudit.days import PairDay, read_day
 from tickaudit.rules import SINGLE
 
@@ -42,7 +42,7 @@ def days(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def models(days, few_threads):
-    return detector.fit_folds(days, seeds=range(2), max_rows=SMALL)
+    return detector.fit_folds(days, _clean(days), seeds=range(2), max_rows=SMALL)
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -61,6 +61,15 @@ def few_trees(monkeypatch):
 
 def _key(day):
     return day.pair, day.day
+
+
+def _clean(days):
+    return {_key(day): detector.clean_rows(day) for day in days}
+
+
+def _every(days):
+    """All rows of each day, as the rows to score."""
+    return {_key(day): np.arange(len(day.trades)) for day in days}
 
 
 def _repriced(day, price, pair=None):
@@ -460,7 +469,7 @@ def _record_fit(monkeypatch):
             scored.append((self.trained, len(x)))
             return np.zeros(len(x))
 
-    def fit(days, seed, allowed=None, max_rows=None, clean=None):
+    def fit(days, seed, clean, allowed, max_rows):
         return detector.Model(Booster(frozenset(d.day for d in days)), {})
 
     monkeypatch.setattr(detector, "fit", fit)
@@ -471,13 +480,13 @@ def test_no_day_scores_itself(days, monkeypatch):
     other = PairDay("BBBUSDT", "2026-07-01", days[0].trades.iloc[:100], None, None)
     every = [*days, other]
     scored = _record_fit(monkeypatch)
-    folds = detector.fit_folds(every, seeds=range(2))
+    folds = detector.fit_folds(every, _clean(every), seeds=range(2))
     assert sorted(folds) == ["2026-07-01", "2026-08-01", "2026-09-01"]
     for held, fold in folds.items():
         assert len(fold) == 2
         for model in fold:
             assert model.booster.trained == set(folds) - {held}
-    detector.score_folds(every, seeds=range(2))
+    detector.score_folds(every, folds, _every(every))
     day_of = {len(d.trades): d.day for d in every}
     assert len(scored) == 2 * len(every)
     assert all(day_of[rows] not in trained for trained, rows in scored)
@@ -485,11 +494,11 @@ def test_no_day_scores_itself(days, monkeypatch):
 
 def test_fewer_than_two_calendar_days_is_refused(days):
     other = PairDay("BBBUSDT", days[0].day, days[0].trades, None, None)
-    for call in (detector.fit_folds, detector.score_folds):
-        with pytest.raises(ValueError, match="two calendar days"):
-            call([days[0], other])
+    clean = _clean([days[0], other])
     with pytest.raises(ValueError, match="two calendar days"):
-        detector.isolation([days[0], other], 0)
+        detector.fit_folds([days[0], other], clean)
+    with pytest.raises(ValueError, match="two calendar days"):
+        detector.fit_forests([days[0], other], [0], clean)
 
 
 def _with_zero_quantities(day, rows):
@@ -513,10 +522,10 @@ def _record_take(monkeypatch):
 def test_flagged_rows_never_train(days, monkeypatch):
     bad = np.arange(0, 3000, 3)
     damaged = [_with_zero_quantities(day, bad) for day in days[:2]]
+    clean = _clean(damaged)
     taken = _record_take(monkeypatch)
-    detector.fit(damaged, 0, max_rows=SMALL)
-    detector.isolation(damaged, 0, rows={_key(d): np.arange(0) for d in damaged},
-                       max_rows=SMALL)
+    detector.fit(damaged, 0, clean, max_rows=SMALL)
+    detector.fit_forests(damaged, [0], clean, max_rows=SMALL)
     assert len(taken) == 4
     for _, rows in taken:
         assert len(rows) and not np.isin(rows, bad).any()
@@ -536,12 +545,10 @@ def test_allowed_and_clean_reach_every_fit(days, monkeypatch):
 
     monkeypatch.setattr(windows, "edit", record)
     taken = _record_take(monkeypatch)
-    detector.score_folds(damaged, seeds=[0], allowed=allowed)
+    detector.fit_folds(damaged, _clean(damaged), seeds=[0], allowed=allowed)
     assert given == [allowed] * 6  # three folds of two days
-    # Rows drawn for training come in random order, rows to score in file order.
-    drawn = [(t, rows) for t, rows in taken if (np.diff(rows) < 0).any()]
-    assert len(drawn) == 6
-    for trades, rows in drawn:
+    assert len(taken) == 6
+    for trades, rows in taken:
         assert not np.isin(rows, flagged[id(trades)]).any()
 
 
@@ -561,7 +568,7 @@ def _wrecked(day):
 def test_wrecking_a_held_out_day_leaves_its_models_alone(days):
     held = days[1].day
     before, after = (
-        detector.fit_folds(given, seeds=[0], max_rows=2000)[held][0]
+        detector.fit_folds(given, _clean(given), seeds=[0], max_rows=2000)[held][0]
         for given in (days[:2], [days[0], _wrecked(days[1])])
     )
     assert after.steps == before.steps == {"AAAUSDT": STEP}
@@ -584,40 +591,31 @@ def test_isolation_learns_nothing_from_the_held_out_day(days, monkeypatch):
 
     monkeypatch.setattr(detector, "IsolationForest", Forest)
     monkeypatch.setattr(windows, "features", record)
-    detector.isolation(days[:2], 0, max_rows=600)
-    detector.isolation([days[0], _wrecked(days[1])], 0, max_rows=600)
+    for given in (days[:2], [days[0], _wrecked(days[1])]):
+        detector.fit_forests(given, [0], _clean(given), max_rows=600)
     # Folds hold out the first day, then the second; the second run wrecks the second.
     assert np.array_equal(learned[1], learned[3])
     assert not np.array_equal(learned[0], learned[2])
-    wrecked = 100 * STEP
-    assert steps[4:6] == [wrecked, wrecked]  # learned from it, and read the first by it
-    assert steps[6:] == [STEP, wrecked]  # held out: its step is used to read it only
+    assert steps == [STEP, STEP, 100 * STEP, STEP]
 
 
 @pytest.mark.usefixtures("few_trees")
 def test_fit_does_not_depend_on_the_order_of_the_days(days):
     given = [days[0], _stepped(days[1], "cent", "BBBUSDT")]
     first, second = (
-        detector.fit(order, 0, max_rows=2000) for order in (given, given[::-1])
+        detector.fit(order, 0, _clean(given), max_rows=2000)
+        for order in (given, given[::-1])
     )
     assert first.booster.model_to_string() == second.booster.model_to_string()
 
 
-def test_isolation_ranks_against_the_reference_rows(days):
-    every = {_key(d): np.arange(len(d.trades)) for d in days}
-    rows = {_key(d): np.array([5, 900, 17]) for d in days}
-    full = detector.isolation(days, 0, max_rows=2000)
-    part = detector.isolation(days, 0, rows=rows, reference=every, max_rows=2000)
-    for key, chosen in rows.items():
-        assert np.array_equal(part[key][chosen], full[key][chosen])
-        assert np.isnan(np.delete(part[key], chosen)).all()
-
-
 def test_no_row_left_to_learn_from_is_said_plainly(days):
     flagged = [_with_zero_quantities(day, slice(None)) for day in days[:2]]
-    for call in (detector.fit, detector.isolation):
-        with pytest.raises(ValueError, match="no row that passes the rules"):
-            call(flagged, 0)
+    clean = _clean(flagged)
+    with pytest.raises(ValueError, match="no row that passes the rules"):
+        detector.fit(flagged, 0, clean)
+    with pytest.raises(ValueError, match="no row that passes the rules"):
+        detector.fit_forests(flagged, [0], clean)
 
 
 @pytest.mark.usefixtures("few_trees")
@@ -626,15 +624,21 @@ def test_clean_rows_are_found_once(days, monkeypatch):
     monkeypatch.setattr(
         detector, "clean_rows", lambda day: found.append(day) or clean_rows(day)
     )
-    detector.fit_folds(days, seeds=range(2), max_rows=600)
+    fit_folds = detector.fit_folds
+    monkeypatch.setattr(
+        detector, "fit_folds",
+        lambda days, clean: fit_folds(days, clean, seeds=range(2), max_rows=600),
+    )
+    audit.fit_days(days)
     assert len(found) == len(days)
 
 
 @pytest.mark.usefixtures("few_trees")
 def test_every_pair_day_gives_as_many_rows(days, monkeypatch):
     small = PairDay("BBBUSDT", days[0].day, days[0].trades.iloc[:500], None, None)
+    given = [small, days[1], days[2]]
     taken = _record_take(monkeypatch)
-    detector.fit([small, days[1], days[2]], 0, max_rows=2400)
+    detector.fit(given, 0, _clean(given), max_rows=2400)
     assert sorted(len(rows) for _, rows in taken) == [500, 800, 800]
     assert all(len(set(rows)) == len(rows) for _, rows in taken)
 
@@ -665,7 +669,7 @@ def _stepped(day, name, pair="AAAUSDT"):
 @pytest.mark.usefixtures("few_trees")
 def test_price_step_of_a_pair(days, training, step):
     given = [_stepped(days[i % 2], name) for i, name in enumerate(training)]
-    model = detector.fit(given, 0, max_rows=600)
+    model = detector.fit(given, 0, _clean(given), max_rows=600)
     assert model.steps == {"AAAUSDT": step}
     assert detector.price_step(model.steps, _stepped(days[2], "fine")) == step
 
@@ -704,19 +708,21 @@ def test_each_day_is_edited_and_read_at_its_step(days, tmp_path, monkeypatch):
     training = [[fine] * 3, [coarse] * 3, [coarse] * 3, [coarse, fine, fine]]
     scored = [coarse, coarse, coarse, fine]
 
-    detector.score_folds(given, seeds=[0])
+    models = detector.fit_folds(given, _clean(given), seeds=[0])
+    detector.score_folds(given, models, _every(given))
     assert edited == [step for fold in training for step in fold]
     assert read == edited + scored
 
     read.clear()
-    detector.isolation(given, 0, max_rows=600)
-    assert read == [s for fold, one in zip(training, scored) for s in [*fold, one]]
+    detector.fit_forests(given, [0], _clean(given), max_rows=600)
+    assert read == edited
 
 
 @pytest.mark.usefixtures("few_trees")
 def test_price_step_without_a_training_step_is_the_scored_days_own(days):
     nothing = _stepped(days[0], "none", "CCCUSDT")
-    model = detector.fit([nothing, days[1]], 0, max_rows=600)
+    given = [nothing, days[1]]
+    model = detector.fit(given, 0, _clean(given), max_rows=600)
     assert model.steps == {"AAAUSDT": STEP}
     for pair in ("CCCUSDT", "DDDUSDT"):  # no day with a step, and no day at all
         assert detector.price_step(model.steps, _stepped(days[2], "coarse", pair)) == (
@@ -730,7 +736,7 @@ def test_no_shortcut_without_an_edit(days, monkeypatch):
         return win.copy(), [[("flip", "side")]] * len(win)
 
     monkeypatch.setattr(windows, "edit", nothing)
-    model = detector.fit(days[:2], 0, max_rows=SMALL)
+    model = detector.fit(days[:2], 0, _clean(days[:2]), max_rows=SMALL)
     held = days[2]
     x, label = detector.examples(
         held.trades, np.arange(3200), 3200, STEP, np.random.default_rng(5)
@@ -768,18 +774,36 @@ def test_finds_an_obvious_edit(tmp_path):
     trades = held.trades.copy()
     trades.loc[rows, "price"] += 500 * STEP
     moved = PairDay(held.pair, held.day, trades, None, None)
-    models = {held.day: [detector.fit(days[:2], seed) for seed in range(2)]}
+    clean = _clean(days[:2])
+    models = [detector.fit(days[:2], seed, clean) for seed in range(2)]
     apart = np.abs(np.arange(len(trades))[:, None] - rows).min(axis=1) > windows.WIDTH // 2
     far = np.flatnonzero(apart)
-    scores = detector.score_folds(
-        [moved],
-        models=models,
-        rows={_key(held): np.arange(len(trades))},
-        reference={_key(held): far},
-    )[_key(held)]
+    raw = detector.raw_scores(
+        moved,
+        detector.price_step(models[0].steps, moved),
+        [model.booster.predict for model in models],
+        np.arange(len(trades)),
+    )
+    scores = detector.mean_rank(raw, far)
     unedited = np.sort(scores[far])[::-1]
     threshold = unedited[len(unedited) // 10_000]
     assert (scores[rows] > threshold).mean() >= 0.9
+
+
+def _forest_scores(days, max_rows=SMALL):
+    """The isolation forest's scores of each day, from the other days."""
+    forests = detector.fit_forests(days, [0], _clean(days), max_rows)
+    out = {}
+    for day in days:
+        steps = detector._training_steps([d for d in days if d.day != day.day])
+        raw = detector.raw_scores(
+            day,
+            detector.price_step(steps, day),
+            [detector.forest_scorer(forest) for forest in forests[day.day]],
+            np.arange(len(day.trades)),
+        )
+        out[_key(day)] = detector.mean_rank(raw, slice(None))
+    return out
 
 
 def test_short_and_flat_days(tmp_path):
@@ -791,11 +815,10 @@ def test_short_and_flat_days(tmp_path):
     for every in (short, flat, [*short, *flat]):
         with warnings.catch_warnings():
             warnings.simplefilter("error")
+            models = detector.fit_folds(every, _clean(every), seeds=[0], max_rows=2000)
             found = [
-                detector.score_folds(
-                    every, models=detector.fit_folds(every, seeds=[0], max_rows=2000)
-                ),
-                detector.isolation(every, 0, max_rows=2000),
+                detector.score_folds(every, models, _every(every)),
+                _forest_scores(every, max_rows=2000),
                 {_key(d): detector.robust_z(d) for d in every},
             ]
         for scores in found:
@@ -805,38 +828,40 @@ def test_short_and_flat_days(tmp_path):
                 assert len(detector.leads(score, np.ones(len(score), bool))) == 0
 
 
-def test_ranks_against_the_reference_rows(days):
+def test_a_rank_is_the_share_scored_lower_and_half_of_the_ties():
+    raw = np.array([[5.0, 1, 2, 2, 9], [0, 0, 0, 0, 1]])
+    first = np.array([3, 0.5, 2, 2, 3.5]) / 4  # among the last four
+    second = np.array([1.5, 1.5, 1.5, 1.5, 3.5]) / 4  # three ties, or one with itself
+    among = np.array([1, 2, 3, 4])
+    assert detector.mean_rank(raw[:1], among).tolist() == first.tolist()
+    assert detector.mean_rank(raw, among).tolist() == ((first + second) / 2).tolist()
+    every = np.array([3.5, 0.5, 2, 2, 4.5]) / 5
+    assert detector.mean_rank(raw[:1], slice(None)).tolist() == every.tolist()
+
+
+def test_only_the_rows_asked_for_are_scored_and_ranked(days):
     class Booster:
         def predict(self, x):
             return x[:, 0].astype(float)  # the price 8 trades before
 
-    fake = {d.day: [detector.Model(Booster(), {})] for d in days}
+    fake = {days[0].day: [detector.Model(Booster(), {})]}
     x, _ = windows.features(windows.take(days[0].trades, np.arange(3000)), STEP)
-    raw = x[:, 0]
-    rows, reference = np.array([5, 900, 17]), np.arange(1000, 2000)
-    key = _key(days[0])
-    scores = detector.score_folds(
-        days[:1],
-        models=fake,
-        rows={key: rows},
-        reference={key: reference},
-    )[key]
+    rows, key = np.array([5, 900, 17]), _key(days[0])
+    scores = detector.score_folds(days[:1], fake, {key: rows})[key]
     assert np.isnan(np.delete(scores, rows)).all()
-    for row in rows:
-        lower = (raw[reference] < raw[row]).sum()
-        ties = (raw[reference] == raw[row]).sum()
-        assert ties and scores[row] == pytest.approx((lower + ties / 2) / 1000)
-    within = detector.score_folds(days[:1], models=fake, rows={key: rows})[key]
-    assert sorted(within[rows]) == pytest.approx(
-        sorted((pd.Series(raw[rows]).rank() - 0.5) / 3)
+    assert list(scores[rows]) == pytest.approx(
+        list((pd.Series(x[rows, 0]).rank() - 0.5) / 3)
     )
+    none = detector.score_folds(days[:1], fake, {key: np.arange(0)})[key]
+    assert np.isnan(none).all() and len(none) == 3000
 
 
 def test_scores_are_ranks_averaged_over_seeds(days, models):
     key = _key(days[0])
-    both = detector.score_folds(days, seeds=range(2), models=models)[key]
+    rows = _every(days)
+    both = detector.score_folds(days, models, rows)[key]
     one = [
-        detector.score_folds(days, models={d: [m[i]] for d, m in models.items()})[key]
+        detector.score_folds(days, {d: [m[i]] for d, m in models.items()}, rows)[key]
         for i in range(2)
     ]
     assert np.array_equal(both, (one[0] + one[1]) / 2)
@@ -846,10 +871,10 @@ def test_scores_are_ranks_averaged_over_seeds(days, models):
 def test_chunks_give_the_same_scores_and_features_are_computed_once(
     days, models, monkeypatch
 ):
-    whole = detector.score_folds(days, models=models)
+    whole = detector.score_folds(days, models, _every(days))
     taken = _record_take(monkeypatch)
     monkeypatch.setattr(detector, "CHUNK", 1000)
-    parts = detector.score_folds(days, models=models)
+    parts = detector.score_folds(days, models, _every(days))
     # 3,000, 3,100 and 3,200 rows in chunks, each taken once for both seeds.
     assert [len(rows) for _, rows in taken] == (
         [1000] * 3 + [1000] * 3 + [100] + [1000] * 3 + [200]
@@ -859,9 +884,11 @@ def test_chunks_give_the_same_scores_and_features_are_computed_once(
 
 
 def test_same_seed_same_scores(days, monkeypatch):
+    clean = _clean(days[:2])
+
     def run(threads, seed=0):
         monkeypatch.setitem(detector.PARAMS, "num_threads", threads)
-        model = detector.fit(days[:2], seed, max_rows=SMALL)
+        model = detector.fit(days[:2], seed, clean, max_rows=SMALL)
         x, _ = windows.features(windows.take(days[2].trades, np.arange(3200)), STEP)
         return model.booster.predict(x)
 
@@ -871,7 +898,7 @@ def test_same_seed_same_scores(days, monkeypatch):
     first = run(1)
     assert np.array_equal(first, run(4))
     assert not np.array_equal(first, run(1, seed=1))
-    iso = [detector.isolation(days, 0, max_rows=SMALL) for _ in range(2)]
+    iso = [_forest_scores(days) for _ in range(2)]
     for key in iso[0]:
         assert np.array_equal(iso[0][key], iso[1][key])
 
@@ -917,18 +944,18 @@ def test_robust_z():
 
 
 def test_isolation_is_out_of_fold(days, monkeypatch):
+    clean = _clean(days)
     taken = _record_take(monkeypatch)
-    rows = {_key(d): np.arange(i + 1) for i, d in enumerate(days)}
-    scores = detector.isolation(days, 0, rows=rows, max_rows=600)
+    forests = detector.fit_forests(days, [0, 1], clean, max_rows=600)
     by_day = {id(d.trades): d.day for d in days}
     calls = [(by_day[id(trades)], len(chosen)) for trades, chosen in taken]
-    # Each fold fits on 300 rows of each other day, then scores the held-out one.
-    expected = []
-    for i, held in enumerate(days):
-        expected += [(d.day, 300) for d in days if d is not held] + [(held.day, i + 1)]
-    assert calls == expected
-    for i, day in enumerate(days):
-        assert np.isfinite(scores[_key(day)]).sum() == i + 1
+    # For each held-out day and seed, 300 rows of each of the two other days.
+    assert calls == [
+        (d.day, 300) for held in days for _ in range(2) for d in days if d is not held
+    ]
+    assert [(held, len(fold)) for held, fold in forests.items()] == [
+        (d.day, 2) for d in days
+    ]
 
 
 def test_isolation_ranks_far_prices_high(days):
@@ -937,7 +964,7 @@ def test_isolation_ranks_far_prices_high(days):
     price = days[2].trades["price"].to_numpy().copy()
     price[rows] += 500 * STEP
     moved = [*days[:2], _repriced(days[2], price)]
-    scores = detector.isolation(moved, 0, max_rows=SMALL)[_key(days[2])]
+    scores = _forest_scores(moved)[_key(days[2])]
     assert len(rows) == 20 and scores[rows].mean() > 0.7
 
 

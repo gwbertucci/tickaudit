@@ -175,16 +175,14 @@ def _score_day(day, truth, fitted, refits, forests, rng) -> dict:
     full = fitted.models[day.day]
     boosters = full + [m for models in refits.values() for m in models[day.day]]
     scorers = [model.booster.predict for model in boosters]
-    scorers += [detector.forest_scorer(f) for f in forests[day.day][1]]
+    scorers += [detector.forest_scorer(forest) for forest in forests[day.day]]
     step = detector.price_step(full[0].steps, day)
     raw = detector.raw_scores(day, step, scorers, needed)
 
     out = {}
 
     def judge(name, lines, among):
-        ranks = detector.mean_rank(
-            raw[lines], slice(None), np.searchsorted(needed, among)
-        )
+        ranks = detector.mean_rank(raw[lines], np.searchsorted(needed, among))
         out[name] = (*_judge(ranks, needed, among, truth), len(among))
 
     judge("detector", slice(0, len(full)), reference)
@@ -430,8 +428,7 @@ def _on_the_copy(
         without = ", ".join(" ".join(edit) for edit in sorted(removed))
         _say(f"Refit {i} of {len(refit_sets())}, without the edits: {without}")
         refits[removed] = detector.fit_folds(
-            trades, seeds=REFIT_SEEDS, allowed=windows.EDITS - removed,
-            clean=fitted.clean,
+            trades, fitted.clean, seeds=REFIT_SEEDS, allowed=windows.EDITS - removed
         )
     _say("Fitting the isolation forests")
     forests = detector.fit_forests(trades, windows.SEEDS, fitted.clean)
@@ -693,7 +690,10 @@ def _markdown(result: dict) -> str:
         "scores above that level; a rule catches it when it flags such a row. A false "
         "alarm is an untouched row above the level, or one that a rule flags. Where many "
         "rows share a score, fewer than one in 10,000 lie above the level. "
-        "The rules' false alarms are counted on the files without faults.",
+        "The rules' false alarms are counted on the files without faults. In the "
+        "copies, one of the cross-file rules compares whole minutes and names every "
+        "trade of a minute whose candle does not fit: it tells which minute is wrong, "
+        "not which trade.",
         "- The detector averages the scores of its "
         f"{result['model_seeds']} training seeds. \"Lowest to highest single seed\" "
         "gives the rate of the worst and of the best seed on its own; scores are "

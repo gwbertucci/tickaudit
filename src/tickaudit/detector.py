@@ -94,24 +94,21 @@ def examples(
 
 
 def fit(
-    days: list[PairDay], seed: int, allowed=windows.EDITS, max_rows=200_000, clean=None
+    days: list[PairDay], seed: int, clean, allowed=windows.EDITS, max_rows=200_000
 ) -> Model:
     """A model trained on as many rows from every pair-day, so none decides alone.
-
-    `clean` holds `clean_rows` of each (pair, day), where the caller has them already.
+    `clean` holds `clean_rows` of each (pair, day).
     """
     days = sorted(days, key=_key)  # the order given must not change the draw
     steps = _training_steps(days)
     rng = np.random.default_rng(seed)
-    parts = []
-    for day in days:
-        mask = clean_rows(day) if clean is None else clean[_key(day)]
-        parts.append(
-            examples(
-                day.trades, np.flatnonzero(mask), max_rows // len(days),
-                price_step(steps, day), rng, allowed,
-            )
+    parts = [
+        examples(
+            day.trades, np.flatnonzero(clean[_key(day)]), max_rows // len(days),
+            price_step(steps, day), rng, allowed,
         )
+        for day in days
+    ]
     x = np.concatenate([x for x, _ in parts])
     label = np.concatenate([label for _, label in parts])
     if not len(label):
@@ -135,15 +132,12 @@ def _folds(days: list[PairDay]) -> list[tuple[str, list[PairDay]]]:
 
 
 def fit_folds(
-    days, seeds=windows.SEEDS, allowed=windows.EDITS, max_rows=200_000, clean=None
+    days, clean, seeds=windows.SEEDS, allowed=windows.EDITS, max_rows=200_000
 ) -> dict[str, list[Model]]:
     """By held-out calendar day, one model per seed trained on the other days."""
-    folds = _folds(days)
-    if clean is None:
-        clean = {_key(day): clean_rows(day) for day in days}
     return {
-        held: [fit(others, seed, allowed, max_rows, clean) for seed in seeds]
-        for held, others in folds
+        held: [fit(others, seed, clean, allowed, max_rows) for seed in seeds]
+        for held, others in _folds(days)
     }
 
 
@@ -164,74 +158,40 @@ def raw_scores(
     return raw
 
 
-def mean_rank(raw: np.ndarray, mine, among: np.ndarray) -> np.ndarray:
-    """For each column `mine` of `raw`, the share of the columns `among` scored lower,
-    ties counting half, averaged over the lines.
+def mean_rank(raw: np.ndarray, among) -> np.ndarray:
+    """For each column of `raw`, the share of the columns `among` scored lower, ties
+    counting half, averaged over the lines.
     """
     total = 0
     for scores in raw:
         ordered = np.sort(scores[among])
-        lower = np.searchsorted(ordered, scores[mine], "left")
-        lower_or_tied = np.searchsorted(ordered, scores[mine], "right")
+        lower = np.searchsorted(ordered, scores, "left")
+        lower_or_tied = np.searchsorted(ordered, scores, "right")
         total = total + (lower + lower_or_tied) / (2 * len(ordered))
     return total / len(raw)
 
 
-def _ranks(
-    day: PairDay, step: int, scorers: list[Callable], rows=None, reference=None
-) -> np.ndarray:
-    """For each of `rows`, its `mean_rank` among the `reference` rows. NaN for the
-    other rows of the day.
+def score_folds(days, models, rows) -> dict[tuple[str, str], np.ndarray]:
+    """Scores from 0 to 1 for each pair-day, from `models` of `fit_folds`, which did not
+    see its day. `rows` gives, for each (pair, day), the rows to score, which are ranked
+    among themselves; the others get NaN.
     """
-    n = len(day.trades)
-    rows = np.arange(n) if rows is None else np.asarray(rows, int)
-    reference = rows if reference is None else np.asarray(reference, int)
-    out = np.full(n, np.nan)
-    if not len(rows) or not len(reference):
-        return out
-    needed = np.union1d(rows, reference)
-    out[rows] = mean_rank(
-        raw_scores(day, step, scorers, needed),
-        np.searchsorted(needed, rows),
-        np.searchsorted(needed, reference),
-    )
-    return out
-
-
-def score_folds(
-    days,
-    seeds=windows.SEEDS,
-    allowed=windows.EDITS,
-    rows=None,
-    reference=None,
-    models=None,
-) -> dict[tuple[str, str], np.ndarray]:
-    """Scores from 0 to 1 for each pair-day, from models that did not see its day.
-
-    `rows` and `reference` give row positions for each (pair, day): the rows to score
-    (NaN elsewhere) and the rows a score is ranked against (default: those scored).
-    With `models`, from `fit_folds`, nothing is fitted and `seeds` and `allowed` are
-    not used.
-    """
-    if models is None:
-        models = fit_folds(days, seeds, allowed)
     out = {}
     for day in days:
         key = _key(day)
         fold = models[day.day]
-        out[key] = _ranks(
-            day,
-            price_step(fold[0].steps, day),  # a fold's models share their days
-            [model.booster.predict for model in fold],
-            None if rows is None else rows[key],
-            None if reference is None else reference[key],
-        )
+        out[key] = np.full(len(day.trades), np.nan)
+        if len(rows[key]):
+            step = price_step(fold[0].steps, day)  # a fold's models share their days
+            scorers = [model.booster.predict for model in fold]
+            raw = raw_scores(day, step, scorers, rows[key])
+            out[key][rows[key]] = mean_rank(raw, slice(None))
     return out
 
 
-def _forests(others, seeds, max_rows, clean) -> tuple[dict, list[IsolationForest]]:
-    """The price steps of these days and one isolation forest per seed, fitted on as
-    many of their unedited rows that pass the rules as the detector draws.
+def _forests(others, seeds, clean, max_rows) -> list[IsolationForest]:
+    """One isolation forest per seed, fitted on as many of these days' unedited rows
+    that pass the rules as the detector draws.
     """
     others = sorted(others, key=_key)
     steps = _training_steps(others)
@@ -247,40 +207,18 @@ def _forests(others, seeds, max_rows, clean) -> tuple[dict, list[IsolationForest
         if not len(x):
             raise ValueError(_NOTHING)
         forests.append(IsolationForest(random_state=seed).fit(x))
-    return steps, forests
+    return forests
 
 
-def fit_forests(days, seeds, clean, max_rows=200_000) -> dict[str, tuple]:
-    """By held-out calendar day, what `_forests` makes of the other days."""
+def fit_forests(days, seeds, clean, max_rows=200_000) -> dict[str, list[IsolationForest]]:
+    """By held-out calendar day, `_forests` of the other days."""
     return {
-        held: _forests(others, seeds, max_rows, clean) for held, others in _folds(days)
+        held: _forests(others, seeds, clean, max_rows) for held, others in _folds(days)
     }
 
 
 def forest_scorer(forest: IsolationForest) -> Callable:
     return lambda x: -forest.score_samples(x)
-
-
-def isolation(
-    days, seed: int, rows=None, reference=None, max_rows=200_000
-) -> dict[tuple[str, str], np.ndarray]:
-    """An isolation forest on the detector's features, out of fold and ranked alike."""
-    folds = _folds(days)
-    clean = {_key(day): clean_rows(day) for day in days}
-    out = {}
-    for held, others in folds:
-        steps, (forest,) = _forests(others, [seed], max_rows, clean)
-        for day in days:
-            if day.day == held:
-                key = _key(day)
-                out[key] = _ranks(
-                    day,
-                    price_step(steps, day),
-                    [forest_scorer(forest)],
-                    None if rows is None else rows[key],
-                    None if reference is None else reference[key],
-                )
-    return out
 
 
 def robust_z(day: PairDay) -> np.ndarray:

@@ -77,9 +77,9 @@ def learned(tmp_path_factory, few_threads):
         _budget(patch, 0.002)
         fit_folds = detector.fit_folds
 
-        def recorded(days, **how):
-            models = fit_folds(days, **how)
-            seen["fits"].append((days, how, models))
+        def recorded(days, clean):
+            models = fit_folds(days, clean)
+            seen["fits"].append((days, clean, models))
             return models
 
         patch.setattr(detector, "fit_folds", recorded)
@@ -143,7 +143,8 @@ def test_wording(learned):
     assert "## Leads from the learned detector" in summary and "## Day check" in summary
     assert "not proven to be wrong" in summary and "leads.csv" in summary
     assert "says nothing about the quality" in summary
-    assert "None of them is a row that a rule flagged." in summary
+    assert "Rows that a failed rule flagged are left out of the leads." in summary
+    assert "None of them is a row" not in summary
     both = [s for s in _sentences(summary) if "lead" in s.lower() and "error" in s.lower()]
     assert not both
 
@@ -166,11 +167,11 @@ def test_leads_follow_the_budget_of_each_day(learned):
 
 def test_one_set_of_models_trained_on_clean_rows(learned):
     assert len(learned["fits"]) == 1
-    days, how, _ = learned["fits"][0]
+    days, clean, _ = learned["fits"][0]
     assert all(d.aggs is None and d.candles is None for d in days)
     for day in days:
         expected = detector.clean_rows(day)
-        assert np.array_equal(how["clean"][day.pair, day.day], expected)
+        assert np.array_equal(clean[day.pair, day.day], expected)
 
 
 def test_reasons_are_the_largest_positive_shares_of_the_days_fold(learned):
@@ -180,7 +181,7 @@ def test_reasons_are_the_largest_positive_shares_of_the_days_fold(learned):
     eligible = {
         (a.pair, a.day): np.flatnonzero(~a.flagged) for a in learned["audits"]
     }
-    scores = detector.score_folds(days, models=models, rows=eligible)
+    scores = detector.score_folds(days, models, eligible)
     for day in days:
         mine = leads[leads["day"] == day.day]
         assert list(mine["score"]) == pytest.approx(
@@ -247,7 +248,7 @@ def test_other_rows_can_be_made_eligible(learned, monkeypatch):
     report.write(learned["audits"], learned["data"].parent / "other", leads, scores)
     summary = (learned["data"].parent / "other/summary.md").read_text()
     assert "Some of them are rows that a rule flagged" in summary
-    assert "None of them is a row" not in summary
+    assert "are left out of the leads" not in summary
 
 
 def test_a_day_that_could_not_be_audited_takes_no_part(tmp_path, monkeypatch, capsys):
@@ -271,6 +272,23 @@ def test_a_day_that_could_not_be_audited_takes_no_part(tmp_path, monkeypatch, ca
     assert cli.main(["audit", str(data), "--out", str(out), "--learn"]) == 2
     assert "audited is 1" in capsys.readouterr().err
     assert not (out / "leads.csv").exists() and not (out / "days.csv").exists()
+
+
+def test_a_day_without_its_trades_file_does_not_touch_the_learning(tmp_path, monkeypatch):
+    data = _make(tmp_path / "data", DAYS[:2], n=5000, whole_day=True)
+    monkeypatch.setattr(detector, "TREES", 5)
+    _budget(monkeypatch, 0.002)
+    outs = [tmp_path / "whole", tmp_path / "lost"]
+    statuses = []
+    for out in outs:
+        statuses.append(cli.main(["audit", str(data), "--out", str(out), "--learn"]))
+        make_day(data, day=DAYS[2], n=5000, views=("aggTrades", "klines"))
+    assert statuses == [0, 1]
+    for name in ("leads.csv", "days.csv", "ledger.csv", "rules.csv", "flags.csv"):
+        assert (outs[0] / name).read_bytes() == (outs[1] / name).read_bytes()
+    assert len(_rows(outs[0] / "leads.csv")) == 20
+    summary = (outs[1] / "summary.md").read_text()
+    assert f"aggregated trades or candles: AAAUSDT {DAYS[2]}." in summary
 
 
 def test_nothing_left_to_learn_from_is_refused(tmp_path, capsys):

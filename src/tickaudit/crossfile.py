@@ -448,7 +448,8 @@ def candle_minutes(day: PairDay) -> RuleResult:
             when = (
                 f"{many} minutes from {_minute(quiet[i])} to {_minute(quiet[i + many - 1])}"
             )
-        said = f"{(gone := absent[hole].sum())} candle{'' if gone == 1 else 's'} absent, {empty[hole].sum()} empty"
+        gone = absent[hole].sum()
+        said = f"{gone} candle{'' if gone == 1 else 's'} absent, {empty[hole].sum()} empty"
         if others := reporting[hole].sum():
             said += f", {others} still reporting trades or volume"
         spans.append((first, last, f"no trades in {when}: {said}"))

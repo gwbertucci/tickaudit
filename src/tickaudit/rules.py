@@ -7,9 +7,8 @@ import pandas as pd
 
 from tickaudit.days import PairDay
 from tickaudit.result import RuleResult
-from tickaudit.units import SCALE
+from tickaudit.units import DAY_US, SCALE
 
-_DAY_US = 86_400_000_000
 _SILENCE_US = 300_000_000
 
 
@@ -88,7 +87,7 @@ def time_in_day(day: PairDay) -> RuleResult:
     time = _column(day, "time")
     return _result(
         "time_in_day",
-        (us < start) | (us >= start + _DAY_US),
+        (us < start) | (us >= start + DAY_US),
         lambda i: f"time {time[i]} is not inside {day.day} UTC in the file's unit",
     )
 
@@ -248,13 +247,13 @@ def _edge_silences(us: np.ndarray, start: int) -> list[tuple[int, int, str]] | N
     First and last go by time, among the trades inside the day, so that one damaged
     time at either end of the file does not decide them. None if no trade is inside.
     """
-    inside = np.flatnonzero((us >= start) & (us < start + _DAY_US))
+    inside = np.flatnonzero((us >= start) & (us < start + DAY_US))
     if not len(inside):
         return None
     times = us[inside]
     first = int(inside[times.argmin()])
     last = int(inside[len(times) - 1 - times[::-1].argmax()])
-    before, after = int(us[first]) - start, start + _DAY_US - int(us[last])
+    before, after = int(us[first]) - start, start + DAY_US - int(us[last])
     spans = []
     if before > _SILENCE_US:
         detail = f"no trade for {before / 1e6:.1f} s from midnight to {_clock(us[first])}"

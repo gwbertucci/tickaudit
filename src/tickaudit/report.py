@@ -9,6 +9,39 @@ from tickaudit.crossfile import CROSS
 from tickaudit.rules import SINGLE
 
 RULES = [*SINGLE, *CROSS]
+# What each rule checks, in one line.
+MEANINGS = {
+    "trade_ids": "each trade id is one more than the id on the row before.",
+    "time_order": "no trade's time is earlier than the time on the row before.",
+    "time_in_day": "every time falls inside the UTC day in the file's name, in the unit "
+    "(milliseconds or microseconds) that most of the file uses.",
+    "positive": "every price, quantity and quote amount is above zero.",
+    "quote_amount": "each quote amount is price times quantity; a difference under "
+    "0.00000001 does not fail and is told in a note.",
+    "grid": "every price and quantity is a whole number of steps; the steps are found "
+    "in the day's own values, not taken from the exchange.",
+    "silence": "lists stretches of more than five minutes without a trade, also at the "
+    "start and end of the day; it never fails.",
+    "agg_ids": "the aggregated trades cover every trade id exactly once, none of the "
+    "ids they claim is missing from the trades file, and no trade id is repeated.",
+    "agg_values": "each aggregated trade's price, side, time and summed quantity match "
+    "its trades; a difference does not say which of the two files is wrong.",
+    "candle_values": "each one-minute candle's prices, volumes and number of trades "
+    "match the trades of its minute; a single wrong trade can fail its whole minute, so "
+    "not every row named is wrong; in a minute without trades the volumes and the number "
+    "must be zero and the prices are not checked; a difference does not say which of the "
+    "two files is wrong.",
+    "candle_minutes": "every minute with trades has a candle, no minute has two and "
+    "no candle lies outside the day. Where none of this fails, minutes without trades "
+    "are listed, except one whose candle still reports trades or volume: "
+    "candle_values fails that.",
+}
+# What can be wrong with every rule passed, also where all three files are there.
+UNCHECKED = (
+    "the numbers of the aggregated trades, the best-match columns, the candles' closing "
+    "times and last column, the order of rows in those two files, or a candle's opening "
+    "time moved within its own minute"
+)
 # Every file this kit puts in an output folder, the later ones included.
 FILES = ["ledger.csv", "rules.csv", "flags.csv", "summary.md", "leads.csv", "days.csv"]
 
@@ -24,12 +57,14 @@ _GRID_IN_FULL = re.compile(r"Inferred steps: price [\d.]+, quantity [\d.]+\.")
 
 
 def write(
-    audits: list[DayAudit], out: Path, leads=None, day_scores=None, unlearned=None
+    audits: list[DayAudit], out: Path, leads=None, day_scores=None, unlearned=None,
+    lost=(),
 ) -> None:
     """Write ledger.csv, rules.csv, flags.csv and summary.md into `out`, and leads.csv
     and days.csv where `leads` and `day_scores` are given.
 
-    `unlearned` says why learning was asked for and there are no leads.
+    `unlearned` says why learning was asked for and there are no leads. `lost` holds
+    the (pair, day) that have other files and no trades file, from `without_trades`.
     """
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -57,7 +92,7 @@ def write(
             day_scores.to_csv(handle, index=False, lineterminator="\n")
         learned += _day_check(day_scores)
     with _open(out / "summary.md") as handle:
-        handle.write("\n".join(_summary(audits, learned)) + "\n")
+        handle.write("\n".join(_summary(audits, learned, lost)) + "\n")
 
 
 def _open(path: Path):
@@ -179,6 +214,13 @@ def _count(number: int, thing: str) -> str:
     return f"{number:,} {thing}{'' if number == 1 else 's'}"
 
 
+def names(pair_days: list[tuple[str, str]]) -> str:
+    """The first of these pair-days by name, and how many more there are."""
+    said = ", ".join(f"{pair} {day}" for pair, day in pair_days[:_MAX_ENTRIES])
+    left = len(pair_days) - _MAX_ENTRIES
+    return said + (f" and {left:,} more" if left > 0 else "")
+
+
 def _capped(entries: list[list[str]], where: str, none: str = "None.") -> list[str]:
     """The lines of the first entries, and how many were left out."""
     if not entries:
@@ -189,17 +231,22 @@ def _capped(entries: list[list[str]], where: str, none: str = "None.") -> list[s
     return lines
 
 
+def in_part(rule: str, status: str, note: str) -> bool:
+    """Whether a rule with this verdict could not check everything."""
+    if status == "missing" or not note:
+        return False
+    return rule == "quote_amount" or (
+        rule == "grid" and not _GRID_IN_FULL.fullmatch(note)
+    )
+
+
 def _in_part(audit: DayAudit) -> list[tuple[str, str]]:
     """(rule, note) for a rule that gave a verdict but could not check everything."""
-    found = []
-    for result in audit.results:
-        if result.status == "missing" or not result.note:
-            continue
-        if result.rule == "quote_amount" or (
-            result.rule == "grid" and not _GRID_IN_FULL.fullmatch(result.note)
-        ):
-            found.append((result.rule, result.note))
-    return found
+    return [
+        (result.rule, result.note)
+        for result in audit.results
+        if in_part(result.rule, result.status, result.note)
+    ]
 
 
 def _verdict(audit: DayAudit) -> str:
@@ -227,16 +274,20 @@ def _verdict(audit: DayAudit) -> str:
     return "; ".join(said)
 
 
+def _doubt(audit: DayAudit) -> int:
+    """0 for a pair-day that failed or was not audited, 1 for one with something listed
+    or not checked in full, 2 for one that passed.
+    """
+    said = _status(audit).values()
+    if audit.error is not None or "fail" in said:
+        return 0
+    return 1 if "listed" in said or "missing" in said or _in_part(audit) else 2
+
+
 def _table(audits: list[DayAudit]) -> list[str]:
     shown = audits
     if len(audits) > _MAX_DAYS:
-        # Those with something wrong come before the rest.
-        order = sorted(
-            range(len(audits)),
-            key=lambda i: not (
-                audits[i].error is not None or "fail" in _status(audits[i]).values()
-            ),
-        )
+        order = sorted(range(len(audits)), key=lambda i: _doubt(audits[i]))
         shown = [audits[i] for i in sorted(order[:_MAX_DAYS])]
     lines = ["| Pair | Day | Trades | Result |", "| --- | --- | ---: | --- |"]
     for audit in shown:
@@ -378,7 +429,7 @@ def _leads(audits: list[DayAudit], leads) -> list[str]:
         "",
         "Some of them are rows that a rule flagged (flags.csv)."
         if overlap
-        else "None of them is a row that a rule flagged.",
+        else "Rows that a failed rule flagged are left out of the leads.",
         "",
         f"{_count(len(leads), 'lead')}; leads.csv has "
         f"{'it' if len(leads) == 1 else 'them all'}. Shown here: the highest-scoring one "
@@ -443,25 +494,41 @@ def _day_check(scores) -> list[str]:
     return lines
 
 
-def _summary(audits: list[DayAudit], learned: list[str]) -> list[str]:
+def _summary(audits: list[DayAudit], learned: list[str], lost) -> list[str]:
     read = [audit for audit in audits if audit.error is None]
     pairs = sorted({audit.pair for audit in audits})
     days = sorted({audit.day for audit in audits})
     named = ", ".join(pairs[:10]) + (f" and {len(pairs) - 10:,} more" if pairs[10:] else "")
-    span = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}" if days else "none"
+    if len(days) > 1:
+        span = f" between {days[0]} and {days[-1]}"
+    else:
+        span = f": {days[0] if days else 'none'}"
     lines = [
         "# Trade file audit",
         "",
         f"Found: {_count(len(audits), 'pair-day')} (pairs: {named or 'none'}; "
-        f"{_count(len(days), 'day')}: {span}).",
+        f"{_count(len(days), 'day')}{span}).",
         "",
+    ]
+    if lost:
+        have, were, it = (
+            ("has", "It was", "it") if len(lost) == 1 else ("have", "They were", "them")
+        )
+        lines += [
+            f"No trades file was found for {_count(len(lost), 'more pair-day')}, which "
+            f"{have} aggregated trades or candles: {names(lost)}. {were} not audited, "
+            f"and nothing below covers {it}.",
+            "",
+        ]
+    lines += [
         f"Audited: {f'{len(read):,} of them' if read else 'none of them'}, "
         f"{_count(sum(audit.rows for audit in read), 'trade')} read.",
         "",
         f"Each pair-day is checked against {len(RULES)} exact rules. A rule **fails** "
         "when the files break it, **lists** what is worth knowing but is not a fault, "
         "and is **not checked** when what it needs is absent or cannot be determined, "
-        "which is not a pass. Rows count from 0 in the trades file. For a gap, such as "
+        "which is not a pass. A pass means that the rule found nothing, not that the "
+        "file is right. Rows count from 0 in the trades file. For a gap, such as "
         "a silence or a stretch of minutes without trades, the rows named and counted "
         "are the trades on either side of it, or the one trade beside it at the start "
         "or end of the day.",
@@ -488,7 +555,8 @@ def _summary(audits: list[DayAudit], learned: list[str]) -> list[str]:
             f"({which}). For these the rules cannot tell a file cut short from a quiet "
             "market. `silence`, where it can be checked, lists a stretch of more than "
             "five minutes without a trade at either end of the day; a shorter one goes "
-            "unnoticed.",
+            "unnoticed. A wrong side, or a wrong price or quantity whose quote amount "
+            "was changed to match, passes if it looks plausible.",
         ]
     lines += ["", "## Result", ""] + _table(audits)
     none = _none(len(read))
@@ -515,4 +583,6 @@ def _summary(audits: list[DayAudit], learned: list[str]) -> list[str]:
     if crashed:
         lines += ["", "## Days that could not be audited", ""]
         lines += _capped(crashed, "ledger.csv")
-    return lines
+    lines += ["", "## What each rule checks", ""]
+    lines += [f"- {rule}: {MEANINGS[rule]}" for rule in RULES]
+    return lines + ["", f"No rule checks {UNCHECKED}."]
