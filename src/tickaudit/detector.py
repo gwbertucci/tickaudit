@@ -135,7 +135,7 @@ def _folds(days: list[PairDay]) -> list[tuple[str, list[PairDay]]]:
 
 
 def fit_folds(
-    days, seeds=range(5), allowed=windows.EDITS, max_rows=200_000, clean=None
+    days, seeds=windows.SEEDS, allowed=windows.EDITS, max_rows=200_000, clean=None
 ) -> dict[str, list[Model]]:
     """By held-out calendar day, one model per seed trained on the other days."""
     folds = _folds(days)
@@ -147,13 +147,41 @@ def fit_folds(
     }
 
 
+def raw_scores(
+    day: PairDay, step: int, scorers: list[Callable], rows: np.ndarray
+) -> np.ndarray:
+    """What each scorer says of each of `rows`, one line per scorer. A day's features
+    are made once, `CHUNK` rows at a time, and every scorer reads them.
+
+    A scorer takes features and returns a number per row, higher for stranger rows.
+    """
+    raw = np.empty((len(scorers), len(rows)))
+    for start in range(0, len(rows), CHUNK):
+        chunk = rows[start : start + CHUNK]
+        x, _ = windows.features(windows.take(day.trades, chunk), step)
+        for i, scorer in enumerate(scorers):
+            raw[i, start : start + len(chunk)] = scorer(x)
+    return raw
+
+
+def mean_rank(raw: np.ndarray, mine, among: np.ndarray) -> np.ndarray:
+    """For each column `mine` of `raw`, the share of the columns `among` scored lower,
+    ties counting half, averaged over the lines.
+    """
+    total = 0
+    for scores in raw:
+        ordered = np.sort(scores[among])
+        lower = np.searchsorted(ordered, scores[mine], "left")
+        lower_or_tied = np.searchsorted(ordered, scores[mine], "right")
+        total = total + (lower + lower_or_tied) / (2 * len(ordered))
+    return total / len(raw)
+
+
 def _ranks(
     day: PairDay, step: int, scorers: list[Callable], rows=None, reference=None
 ) -> np.ndarray:
-    """For each of `rows`, the share of `reference` rows scored lower, ties counting
-    half, averaged over the scorers. NaN for the other rows of the day.
-
-    A scorer takes features and returns a number per row, higher for stranger rows.
+    """For each of `rows`, its `mean_rank` among the `reference` rows. NaN for the
+    other rows of the day.
     """
     n = len(day.trades)
     rows = np.arange(n) if rows is None else np.asarray(rows, int)
@@ -162,26 +190,17 @@ def _ranks(
     if not len(rows) or not len(reference):
         return out
     needed = np.union1d(rows, reference)
-    raw = np.empty((len(scorers), len(needed)))
-    for start in range(0, len(needed), CHUNK):
-        chunk = needed[start : start + CHUNK]
-        x, _ = windows.features(windows.take(day.trades, chunk), step)
-        for i, scorer in enumerate(scorers):
-            raw[i, start : start + len(chunk)] = scorer(x)
-    total = 0
-    for scores in raw:
-        ordered = np.sort(scores[np.searchsorted(needed, reference)])
-        mine = scores[np.searchsorted(needed, rows)]
-        lower = np.searchsorted(ordered, mine, "left")
-        lower_or_tied = np.searchsorted(ordered, mine, "right")
-        total = total + (lower + lower_or_tied) / (2 * len(reference))
-    out[rows] = total / len(scorers)
+    out[rows] = mean_rank(
+        raw_scores(day, step, scorers, needed),
+        np.searchsorted(needed, rows),
+        np.searchsorted(needed, reference),
+    )
     return out
 
 
 def score_folds(
     days,
-    seeds=range(5),
+    seeds=windows.SEEDS,
     allowed=windows.EDITS,
     rows=None,
     reference=None,
@@ -210,20 +229,15 @@ def score_folds(
     return out
 
 
-def isolation(
-    days, seed: int, rows=None, reference=None, max_rows=200_000
-) -> dict[tuple[str, str], np.ndarray]:
-    """An isolation forest on the detector's features, out of fold and ranked alike.
-
-    It learns from unedited rows that pass the rules, as many as the detector draws.
+def _forests(others, seeds, max_rows, clean) -> tuple[dict, list[IsolationForest]]:
+    """The price steps of these days and one isolation forest per seed, fitted on as
+    many of their unedited rows that pass the rules as the detector draws.
     """
-    folds = _folds(days)
-    clean = {_key(day): clean_rows(day) for day in days}
-    out = {}
-    for held, others in folds:
-        others = sorted(others, key=_key)
+    others = sorted(others, key=_key)
+    steps = _training_steps(others)
+    forests = []
+    for seed in seeds:
         rng = np.random.default_rng(seed)
-        steps = _training_steps(others)
         parts = []
         for day in others:
             sound = np.flatnonzero(clean[_key(day)])
@@ -232,14 +246,37 @@ def isolation(
         x = np.concatenate(parts)
         if not len(x):
             raise ValueError(_NOTHING)
-        forest = IsolationForest(random_state=seed).fit(x)
+        forests.append(IsolationForest(random_state=seed).fit(x))
+    return steps, forests
+
+
+def fit_forests(days, seeds, clean, max_rows=200_000) -> dict[str, tuple]:
+    """By held-out calendar day, what `_forests` makes of the other days."""
+    return {
+        held: _forests(others, seeds, max_rows, clean) for held, others in _folds(days)
+    }
+
+
+def forest_scorer(forest: IsolationForest) -> Callable:
+    return lambda x: -forest.score_samples(x)
+
+
+def isolation(
+    days, seed: int, rows=None, reference=None, max_rows=200_000
+) -> dict[tuple[str, str], np.ndarray]:
+    """An isolation forest on the detector's features, out of fold and ranked alike."""
+    folds = _folds(days)
+    clean = {_key(day): clean_rows(day) for day in days}
+    out = {}
+    for held, others in folds:
+        steps, (forest,) = _forests(others, [seed], max_rows, clean)
         for day in days:
             if day.day == held:
                 key = _key(day)
                 out[key] = _ranks(
                     day,
                     price_step(steps, day),
-                    [lambda x: -forest.score_samples(x)],
+                    [forest_scorer(forest)],
                     None if rows is None else rows[key],
                     None if reference is None else reference[key],
                 )

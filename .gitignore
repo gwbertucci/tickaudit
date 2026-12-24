@@ -1,6 +1,8 @@
 # Raw files, extracts and outputs stay out of the repository.
 /data/
 /reports/
+# The planted copy of a benchmark that was killed.
+faulted-*/
 *.zip
 *.CHECKSUM
 

@@ -1,0 +1,6008 @@
+{
+ "seed": 0,
+ "pairs": [
+  "ETHUSDT",
+  "LTCUSDT",
+  "SOLUSDT"
+ ],
+ "days": [
+  "2026-07-01",
+  "2026-08-01",
+  "2026-09-01",
+  "2026-10-01",
+  "2026-11-01",
+  "2026-12-01"
+ ],
+ "faults_per_kind_and_pair_day": 10,
+ "model_seeds": 5,
+ "refit_seeds": 2,
+ "false_alarms_per_10000": {
+  "rules_single": 0.0,
+  "detector": 0.9931899260485921,
+  "detector_two_seeds": 0.9887209145939999,
+  "detector_unseen": [
+   0.9871236271713925,
+   0.9951100642844296
+  ],
+  "single_seed": [
+   0.9948847894036239,
+   0.9948847894036239
+  ],
+  "rules_and_detector": 0.9931899260485921,
+  "robust_z": 0.8502564497742499,
+  "isolation_forest": 0.9937548805002694,
+  "rules_cross": 0.0
+ },
+ "false_alarms_by_pair_per_10000": {
+  "ETHUSDT": {
+   "rules_single": 0.0,
+   "detector": 0.9963870341368846,
+   "detector_two_seeds": 0.9933333333333333,
+   "detector_unseen": [
+    0.99,
+    1.0
+   ],
+   "single_seed": [
+    0.9971600264054159,
+    0.9971600264054159
+   ],
+   "rules_and_detector": 0.9963870341368846,
+   "robust_z": 0.9762892351550699,
+   "isolation_forest": 0.9963870341368846,
+   "rules_cross": 0.0
+  },
+  "LTCUSDT": {
+   "rules_single": 0.0,
+   "detector": 0.9557087889860454,
+   "detector_two_seeds": 0.9688006902050322,
+   "detector_unseen": [
+    0.9426168877670584,
+    0.9688006902050322
+   ],
+   "single_seed": [
+    0.9688006902050322,
+    0.9688006902050322
+   ],
+   "rules_and_detector": 0.9557087889860454,
+   "robust_z": 0.6938707646063069,
+   "isolation_forest": 0.9557087889860454,
+   "rules_cross": 0.0
+  },
+  "SOLUSDT": {
+   "rules_single": 0.0,
+   "detector": 0.9900071775520373,
+   "detector_two_seeds": 0.9892729964918857,
+   "detector_unseen": [
+    0.9852678426599348,
+    0.9972833041557877
+   ],
+   "single_seed": [
+    0.9925071956771686,
+    0.9925071956771686
+   ],
+   "rules_and_detector": 0.9900071775520373,
+   "robust_z": 0.47250342564983594,
+   "isolation_forest": 0.9925071956771686,
+   "rules_cross": 0.0
+  }
+ },
+ "kinds": {
+  "price_offset": {
+   "words": "one price moved 3 to 20 price steps",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 178,
+     "planted": 180,
+     "rate": 0.9888888888888889,
+     "interval": [
+      0.9603989987573877,
+      0.9969476251814535
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 179,
+     "planted": 180,
+     "rate": 0.9944444444444445,
+     "interval": [
+      0.9692069289036124,
+      0.9990186339436248
+     ]
+    },
+    "detector_unseen": {
+     "caught": 7,
+     "planted": 180,
+     "rate": 0.03888888888888889,
+     "interval": [
+      0.0189632920866859,
+      0.07808477851645261
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 178,
+     "planted": 180,
+     "rate": 0.9888888888888889,
+     "interval": [
+      0.9603989987573877,
+      0.9969476251814535
+     ]
+    },
+    "robust_z": {
+     "caught": 116,
+     "planted": 180,
+     "rate": 0.6444444444444445,
+     "interval": [
+      0.5721657082461418,
+      0.7106867033721523
+     ]
+    },
+    "isolation_forest": {
+     "caught": 7,
+     "planted": 180,
+     "rate": 0.03888888888888889,
+     "interval": [
+      0.0189632920866859,
+      0.07808477851645261
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.9722222222222222,
+   "highest_single_seed": 0.9833333333333333
+  },
+  "price_nudge": {
+   "words": "one price moved one price step",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 148,
+     "planted": 180,
+     "rate": 0.8222222222222222,
+     "interval": [
+      0.7598143909584786,
+      0.8711640657284848
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 147,
+     "planted": 180,
+     "rate": 0.8166666666666667,
+     "interval": [
+      0.7537265496401512,
+      0.8663729681384164
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 180,
+     "rate": 0.011111111111111112,
+     "interval": [
+      0.0030523748185464503,
+      0.03960100124261246
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 148,
+     "planted": 180,
+     "rate": 0.8222222222222222,
+     "interval": [
+      0.7598143909584786,
+      0.8711640657284848
+     ]
+    },
+    "robust_z": {
+     "caught": 2,
+     "planted": 180,
+     "rate": 0.011111111111111112,
+     "interval": [
+      0.0030523748185464503,
+      0.03960100124261246
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.7166666666666667,
+   "highest_single_seed": 0.7888888888888889
+  },
+  "price_scale": {
+   "words": "one price ten times too high or too low",
+   "removed_edits": [
+    [
+     "scale",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 78,
+     "planted": 180,
+     "rate": 0.43333333333333335,
+     "interval": [
+      0.363081783910409,
+      0.5063709491888401
+     ]
+    },
+    "detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 121,
+     "planted": 180,
+     "rate": 0.6722222222222223,
+     "interval": [
+      0.6006746444502444,
+      0.7365724617100293
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 12,
+     "planted": 180,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.03854407477140861,
+      0.11289869037370952
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 1.0,
+   "highest_single_seed": 1.0
+  },
+  "price_coarse": {
+   "words": "20 prices rounded ten times coarser",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 20,
+     "planted": 180,
+     "rate": 0.1111111111111111,
+     "interval": [
+      0.07308754200668402,
+      0.1653867344056015
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 22,
+     "planted": 180,
+     "rate": 0.12222222222222222,
+     "interval": [
+      0.0821154047564022,
+      0.17811674947267517
+     ]
+    },
+    "detector_unseen": {
+     "caught": 5,
+     "planted": 180,
+     "rate": 0.027777777777777776,
+     "interval": [
+      0.011922121957608807,
+      0.06336807082873787
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 20,
+     "planted": 180,
+     "rate": 0.1111111111111111,
+     "interval": [
+      0.07308754200668402,
+      0.1653867344056015
+     ]
+    },
+    "robust_z": {
+     "caught": 78,
+     "planted": 180,
+     "rate": 0.43333333333333335,
+     "interval": [
+      0.363081783910409,
+      0.5063709491888401
+     ]
+    },
+    "isolation_forest": {
+     "caught": 8,
+     "planted": 180,
+     "rate": 0.044444444444444446,
+     "interval": [
+      0.022690093336306102,
+      0.08523691617522836
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.1,
+   "highest_single_seed": 0.12777777777777777
+  },
+  "price_special": {
+   "words": "one price set to 0, 99999.99 or 0.01",
+   "removed_edits": [
+    [
+     "scale",
+     "price"
+    ],
+    [
+     "zero",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 62,
+     "planted": 180,
+     "rate": 0.34444444444444444,
+     "interval": [
+      0.2789284371118356,
+      0.41646127345307865
+     ]
+    },
+    "detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 155,
+     "planted": 180,
+     "rate": 0.8611111111111112,
+     "interval": [
+      0.803008498976186,
+      0.9041225300695491
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 7,
+     "planted": 180,
+     "rate": 0.03888888888888889,
+     "interval": [
+      0.0189632920866859,
+      0.07808477851645261
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 1.0,
+   "highest_single_seed": 1.0
+  },
+  "qty_scale": {
+   "words": "one quantity 10, 100 or 1,000 times too large",
+   "removed_edits": [
+    [
+     "scale",
+     "qty"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 12,
+     "planted": 180,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.03854407477140861,
+      0.11289869037370952
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 14,
+     "planted": 180,
+     "rate": 0.07777777777777778,
+     "interval": [
+      0.04689342245222089,
+      0.12630722050968907
+     ]
+    },
+    "detector_unseen": {
+     "caught": 8,
+     "planted": 180,
+     "rate": 0.044444444444444446,
+     "interval": [
+      0.022690093336306102,
+      0.08523691617522836
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 12,
+     "planted": 180,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.03854407477140861,
+      0.11289869037370952
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.06666666666666667,
+   "highest_single_seed": 0.08333333333333333
+  },
+  "qty_zero": {
+   "words": "one quantity set to zero",
+   "removed_edits": [
+    [
+     "zero",
+     "qty"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 165,
+     "planted": 180,
+     "rate": 0.9166666666666666,
+     "interval": [
+      0.8670702800157619,
+      0.9488501381139322
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 1.0,
+   "highest_single_seed": 1.0
+  },
+  "side_flip": {
+   "words": "buyer and seller sides exchanged on one trade",
+   "removed_edits": [
+    [
+     "flip",
+     "side"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 159,
+     "planted": 180,
+     "rate": 0.8833333333333333,
+     "interval": [
+      0.8282324554737874,
+      0.9224143292055311
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 161,
+     "planted": 180,
+     "rate": 0.8944444444444445,
+     "interval": [
+      0.8410276565924932,
+      0.9313770059036174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 15,
+     "planted": 180,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.05114986188606788,
+      0.13292971998423803
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 159,
+     "planted": 180,
+     "rate": 0.8833333333333333,
+     "interval": [
+      0.8282324554737874,
+      0.9224143292055311
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.8555555555555555,
+   "highest_single_seed": 0.8722222222222222
+  },
+  "price_qty_swap": {
+   "words": "price and quantity exchanged on one trade",
+   "removed_edits": [
+    [
+     "swap",
+     "price_qty"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 164,
+     "planted": 180,
+     "rate": 0.9111111111111111,
+     "interval": [
+      0.8604960817156042,
+      0.944545397505694
+     ]
+    },
+    "detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 13,
+     "planted": 180,
+     "rate": 0.07222222222222222,
+     "interval": [
+      0.04268973988125003,
+      0.11963196417226402
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.9944444444444445,
+   "highest_single_seed": 1.0
+  },
+  "quote_wrong": {
+   "words": "one quote amount 1% too high",
+   "removed_edits": [],
+   "unseen_reuses_full_model": true,
+   "columns": {
+    "rules_single": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.0,
+   "highest_single_seed": 0.0
+  },
+  "stale_price": {
+   "words": "20 trades held at one price",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 10,
+     "planted": 180,
+     "rate": 0.05555555555555555,
+     "interval": [
+      0.030453273482465706,
+      0.09923161384586057
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 14,
+     "planted": 180,
+     "rate": 0.07777777777777778,
+     "interval": [
+      0.04689342245222089,
+      0.12630722050968907
+     ]
+    },
+    "detector_unseen": {
+     "caught": 12,
+     "planted": 180,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.03854407477140861,
+      0.11289869037370952
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 10,
+     "planted": 180,
+     "rate": 0.05555555555555555,
+     "interval": [
+      0.030453273482465706,
+      0.09923161384586057
+     ]
+    },
+    "robust_z": {
+     "caught": 6,
+     "planted": 180,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.015364790894877887,
+      0.07080434079986471
+     ]
+    },
+    "isolation_forest": {
+     "caught": 1,
+     "planted": 180,
+     "rate": 0.005555555555555556,
+     "interval": [
+      0.0009813660563752348,
+      0.03079307109638775
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.05,
+   "highest_single_seed": 0.07222222222222222
+  },
+  "interpolated": {
+   "words": "20 prices replaced by a straight line",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 22,
+     "planted": 180,
+     "rate": 0.12222222222222222,
+     "interval": [
+      0.0821154047564022,
+      0.17811674947267517
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 20,
+     "planted": 180,
+     "rate": 0.1111111111111111,
+     "interval": [
+      0.07308754200668402,
+      0.1653867344056015
+     ]
+    },
+    "detector_unseen": {
+     "caught": 17,
+     "planted": 180,
+     "rate": 0.09444444444444444,
+     "interval": [
+      0.059803830433401636,
+      0.1460336292536961
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 22,
+     "planted": 180,
+     "rate": 0.12222222222222222,
+     "interval": [
+      0.0821154047564022,
+      0.17811674947267517
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.07222222222222222,
+   "highest_single_seed": 0.10555555555555556
+  },
+  "foreign_rows": {
+   "words": "20 prices and quantities taken from another pair",
+   "removed_edits": [
+    [
+     "scale",
+     "price"
+    ],
+    [
+     "scale",
+     "qty"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 58,
+     "planted": 180,
+     "rate": 0.32222222222222224,
+     "interval": [
+      0.25828143049837815,
+      0.3935925244329525
+     ]
+    },
+    "detector": {
+     "caught": 28,
+     "planted": 180,
+     "rate": 0.15555555555555556,
+     "interval": [
+      0.10987007004316102,
+      0.2156357176362919
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 33,
+     "planted": 180,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.13362703186158367,
+      0.24627345035984877
+     ]
+    },
+    "detector_unseen": {
+     "caught": 41,
+     "planted": 180,
+     "rate": 0.22777777777777777,
+     "interval": [
+      0.17257452945577403,
+      0.2943574640328258
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 78,
+     "planted": 180,
+     "rate": 0.43333333333333335,
+     "interval": [
+      0.363081783910409,
+      0.5063709491888401
+     ]
+    },
+    "robust_z": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 63,
+     "planted": 180,
+     "rate": 0.35,
+     "interval": [
+      0.284115850092917,
+      0.42215279938039313
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.11666666666666667,
+   "highest_single_seed": 0.2
+  },
+  "time_shift": {
+   "words": "50 times moved two seconds later",
+   "removed_edits": [
+    [
+     "shift",
+     "time"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 167,
+     "planted": 180,
+     "rate": 0.9277777777777778,
+     "interval": [
+      0.880368035827736,
+      0.95731026011875
+     ]
+    },
+    "detector": {
+     "caught": 167,
+     "planted": 180,
+     "rate": 0.9277777777777778,
+     "interval": [
+      0.880368035827736,
+      0.95731026011875
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 167,
+     "planted": 180,
+     "rate": 0.9277777777777778,
+     "interval": [
+      0.880368035827736,
+      0.95731026011875
+     ]
+    },
+    "detector_unseen": {
+     "caught": 168,
+     "planted": 180,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8871013096262905,
+      0.9614559252285915
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 167,
+     "planted": 180,
+     "rate": 0.9277777777777778,
+     "interval": [
+      0.880368035827736,
+      0.95731026011875
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 1,
+     "planted": 180,
+     "rate": 0.005555555555555556,
+     "interval": [
+      0.0009813660563752348,
+      0.03079307109638775
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.9277777777777778,
+   "highest_single_seed": 0.9277777777777778
+  },
+  "time_copied": {
+   "words": "50 trades given one time",
+   "removed_edits": [
+    [
+     "copy",
+     "time"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 63,
+     "planted": 180,
+     "rate": 0.35,
+     "interval": [
+      0.284115850092917,
+      0.42215279938039313
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 62,
+     "planted": 180,
+     "rate": 0.34444444444444444,
+     "interval": [
+      0.2789284371118356,
+      0.41646127345307865
+     ]
+    },
+    "detector_unseen": {
+     "caught": 57,
+     "planted": 180,
+     "rate": 0.31666666666666665,
+     "interval": [
+      0.2531459750423704,
+      0.3878490409805643
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 63,
+     "planted": 180,
+     "rate": 0.35,
+     "interval": [
+      0.284115850092917,
+      0.42215279938039313
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.3055555555555556,
+   "highest_single_seed": 0.3888888888888889
+  },
+  "replay": {
+   "words": "20 trades repeating those 200 rows earlier",
+   "removed_edits": [
+    [
+     "copy",
+     "price"
+    ],
+    [
+     "copy",
+     "qty"
+    ],
+    [
+     "offset",
+     "price"
+    ]
+   ],
+   "unseen_reuses_full_model": false,
+   "columns": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector": {
+     "caught": 37,
+     "planted": 180,
+     "rate": 0.20555555555555555,
+     "interval": [
+      0.1529702223600121,
+      0.27044601549500413
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 38,
+     "planted": 180,
+     "rate": 0.2111111111111111,
+     "interval": [
+      0.15784798966953115,
+      0.2764471870938809
+     ]
+    },
+    "detector_unseen": {
+     "caught": 21,
+     "planted": 180,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.0775856707944689,
+      0.17176754452621248
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 37,
+     "planted": 180,
+     "rate": 0.20555555555555555,
+     "interval": [
+      0.1529702223600121,
+      0.27044601549500413
+     ]
+    },
+    "robust_z": {
+     "caught": 100,
+     "planted": 180,
+     "rate": 0.5555555555555556,
+     "interval": [
+      0.4825564743465112,
+      0.626232914737448
+     ]
+    },
+    "isolation_forest": {
+     "caught": 11,
+     "planted": 180,
+     "rate": 0.06111111111111111,
+     "interval": [
+      0.03446271341532464,
+      0.10610111282139756
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.16666666666666666,
+   "highest_single_seed": 0.2222222222222222
+  },
+  "deleted": {
+   "words": "20 trades removed",
+   "removed_edits": [],
+   "unseen_reuses_full_model": true,
+   "columns": {
+    "rules_single": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 2,
+     "planted": 180,
+     "rate": 0.011111111111111112,
+     "interval": [
+      0.0030523748185464503,
+      0.03960100124261246
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 1,
+     "planted": 180,
+     "rate": 0.005555555555555556,
+     "interval": [
+      0.0009813660563752348,
+      0.03079307109638775
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 180,
+     "rate": 0.005555555555555556,
+     "interval": [
+      0.0009813660563752348,
+      0.03079307109638775
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 6,
+     "planted": 180,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.015364790894877887,
+      0.07080434079986471
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.0,
+   "highest_single_seed": 0.011111111111111112
+  },
+  "duplicated": {
+   "words": "one trade written twice",
+   "removed_edits": [],
+   "unseen_reuses_full_model": true,
+   "columns": {
+    "rules_single": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 180,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.020895498244367063
+     ]
+    },
+    "rules_cross": {
+     "caught": 180,
+     "planted": 180,
+     "rate": 1.0,
+     "interval": [
+      0.979104501755633,
+      1.0
+     ]
+    }
+   },
+   "lowest_single_seed": 0.0,
+   "highest_single_seed": 0.0
+  }
+ },
+ "by_pair": {
+  "ETHUSDT": {
+   "price_offset": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 58,
+     "planted": 60,
+     "rate": 0.9666666666666667,
+     "interval": [
+      0.8863622563415049,
+      0.9908106808265498
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "detector_unseen": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 58,
+     "planted": 60,
+     "rate": 0.9666666666666667,
+     "interval": [
+      0.8863622563415049,
+      0.9908106808265498
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_nudge": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 50,
+     "planted": 60,
+     "rate": 0.8333333333333334,
+     "interval": [
+      0.7196838673407889,
+      0.9068682306363931
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 50,
+     "planted": 60,
+     "rate": 0.8333333333333334,
+     "interval": [
+      0.7196838673407889,
+      0.9068682306363931
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 50,
+     "planted": 60,
+     "rate": 0.8333333333333334,
+     "interval": [
+      0.7196838673407889,
+      0.9068682306363931
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_scale": {
+    "rules_single": {
+     "caught": 23,
+     "planted": 60,
+     "rate": 0.38333333333333336,
+     "interval": [
+      0.2708827229561798,
+      0.5098240427518066
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 32,
+     "planted": 60,
+     "rate": 0.5333333333333333,
+     "interval": [
+      0.4089342693342656,
+      0.6537209404634525
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_coarse": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_special": {
+    "rules_single": {
+     "caught": 16,
+     "planted": 60,
+     "rate": 0.26666666666666666,
+     "interval": [
+      0.17132639941674738,
+      0.3900871319992253
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_scale": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "detector_unseen": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_zero": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "side_flip": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 56,
+     "planted": 60,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8407464259125857,
+      0.9737713014577508
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 56,
+     "planted": 60,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8407464259125857,
+      0.9737713014577508
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 56,
+     "planted": 60,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8407464259125857,
+      0.9737713014577508
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_qty_swap": {
+    "rules_single": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "quote_wrong": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "stale_price": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "detector_unseen": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "interpolated": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "detector_unseen": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "foreign_rows": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 7,
+     "planted": 60,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.05767720608618363,
+      0.22178788124005724
+     ]
+    },
+    "detector_unseen": {
+     "caught": 7,
+     "planted": 60,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.05767720608618363,
+      0.22178788124005724
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_shift": {
+    "rules_single": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "detector": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "detector_unseen": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 59,
+     "planted": 60,
+     "rate": 0.9833333333333333,
+     "interval": [
+      0.911448701829104,
+      0.9970518402378097
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_copied": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 10,
+     "planted": 60,
+     "rate": 0.16666666666666666,
+     "interval": [
+      0.093131769363607,
+      0.2803161326592111
+     ]
+    },
+    "detector_unseen": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "replay": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 7,
+     "planted": 60,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.05767720608618363,
+      0.22178788124005724
+     ]
+    },
+    "detector_unseen": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "robust_z": {
+     "caught": 20,
+     "planted": 60,
+     "rate": 0.3333333333333333,
+     "interval": [
+      0.22729261451704225,
+      0.45943133649436674
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "deleted": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "duplicated": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   }
+  },
+  "LTCUSDT": {
+   "price_offset": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 56,
+     "planted": 60,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8407464259125857,
+      0.9737713014577508
+     ]
+    },
+    "isolation_forest": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_nudge": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 46,
+     "planted": 60,
+     "rate": 0.7666666666666667,
+     "interval": [
+      0.6456372951896278,
+      0.855604383192118
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 45,
+     "planted": 60,
+     "rate": 0.75,
+     "interval": [
+      0.627679298195574,
+      0.8422347752873125
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 46,
+     "planted": 60,
+     "rate": 0.7666666666666667,
+     "interval": [
+      0.6456372951896278,
+      0.855604383192118
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_scale": {
+    "rules_single": {
+     "caught": 23,
+     "planted": 60,
+     "rate": 0.38333333333333336,
+     "interval": [
+      0.2708827229561798,
+      0.5098240427518066
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 40,
+     "planted": 60,
+     "rate": 0.6666666666666666,
+     "interval": [
+      0.5405686635056333,
+      0.7727073854829576
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_coarse": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "robust_z": {
+     "caught": 36,
+     "planted": 60,
+     "rate": 0.6,
+     "interval": [
+      0.47366053393698465,
+      0.7143050954561699
+     ]
+    },
+    "isolation_forest": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_special": {
+    "rules_single": {
+     "caught": 20,
+     "planted": 60,
+     "rate": 0.3333333333333333,
+     "interval": [
+      0.22729261451704225,
+      0.45943133649436674
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_scale": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_zero": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 56,
+     "planted": 60,
+     "rate": 0.9333333333333333,
+     "interval": [
+      0.8407464259125857,
+      0.9737713014577508
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "side_flip": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 45,
+     "planted": 60,
+     "rate": 0.75,
+     "interval": [
+      0.627679298195574,
+      0.8422347752873125
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 47,
+     "planted": 60,
+     "rate": 0.7833333333333333,
+     "interval": [
+      0.6637997232345094,
+      0.8687695600460952
+     ]
+    },
+    "detector_unseen": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 45,
+     "planted": 60,
+     "rate": 0.75,
+     "interval": [
+      0.627679298195574,
+      0.8422347752873125
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_qty_swap": {
+    "rules_single": {
+     "caught": 55,
+     "planted": 60,
+     "rate": 0.9166666666666666,
+     "interval": [
+      0.8193105788446039,
+      0.9638795436268733
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "quote_wrong": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "stale_price": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "robust_z": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "interpolated": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 10,
+     "planted": 60,
+     "rate": 0.16666666666666666,
+     "interval": [
+      0.093131769363607,
+      0.2803161326592111
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 10,
+     "planted": 60,
+     "rate": 0.16666666666666666,
+     "interval": [
+      0.093131769363607,
+      0.2803161326592111
+     ]
+    },
+    "detector_unseen": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 10,
+     "planted": 60,
+     "rate": 0.16666666666666666,
+     "interval": [
+      0.093131769363607,
+      0.2803161326592111
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "foreign_rows": {
+    "rules_single": {
+     "caught": 25,
+     "planted": 60,
+     "rate": 0.4166666666666667,
+     "interval": [
+      0.30064278475893513,
+      0.5427191907467693
+     ]
+    },
+    "detector": {
+     "caught": 7,
+     "planted": 60,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.05767720608618363,
+      0.22178788124005724
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "detector_unseen": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 32,
+     "planted": 60,
+     "rate": 0.5333333333333333,
+     "interval": [
+      0.4089342693342656,
+      0.6537209404634525
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 38,
+     "planted": 60,
+     "rate": 0.6333333333333333,
+     "interval": [
+      0.506830005299727,
+      0.7437908338911456
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_shift": {
+    "rules_single": {
+     "caught": 51,
+     "planted": 60,
+     "rate": 0.85,
+     "interval": [
+      0.7388541082856402,
+      0.9190255945904007
+     ]
+    },
+    "detector": {
+     "caught": 51,
+     "planted": 60,
+     "rate": 0.85,
+     "interval": [
+      0.7388541082856402,
+      0.9190255945904007
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 51,
+     "planted": 60,
+     "rate": 0.85,
+     "interval": [
+      0.7388541082856402,
+      0.9190255945904007
+     ]
+    },
+    "detector_unseen": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 51,
+     "planted": 60,
+     "rate": 0.85,
+     "interval": [
+      0.7388541082856402,
+      0.9190255945904007
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_copied": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 23,
+     "planted": 60,
+     "rate": 0.38333333333333336,
+     "interval": [
+      0.2708827229561798,
+      0.5098240427518066
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 25,
+     "planted": 60,
+     "rate": 0.4166666666666667,
+     "interval": [
+      0.30064278475893513,
+      0.5427191907467693
+     ]
+    },
+    "detector_unseen": {
+     "caught": 24,
+     "planted": 60,
+     "rate": 0.4,
+     "interval": [
+      0.28569490454383006,
+      0.5263394660630154
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 23,
+     "planted": 60,
+     "rate": 0.38333333333333336,
+     "interval": [
+      0.2708827229561798,
+      0.5098240427518066
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "replay": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 14,
+     "planted": 60,
+     "rate": 0.23333333333333334,
+     "interval": [
+      0.14439561680788218,
+      0.3543627048103723
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 13,
+     "planted": 60,
+     "rate": 0.21666666666666667,
+     "interval": [
+      0.13123043995390482,
+      0.3362002767654906
+     ]
+    },
+    "detector_unseen": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 14,
+     "planted": 60,
+     "rate": 0.23333333333333334,
+     "interval": [
+      0.14439561680788218,
+      0.3543627048103723
+     ]
+    },
+    "robust_z": {
+     "caught": 37,
+     "planted": 60,
+     "rate": 0.6166666666666667,
+     "interval": [
+      0.4901759572481935,
+      0.7291172770438202
+     ]
+    },
+    "isolation_forest": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "deleted": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "duplicated": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   }
+  },
+  "SOLUSDT": {
+   "price_offset": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_nudge": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "detector_unseen": {
+     "caught": 1,
+     "planted": 60,
+     "rate": 0.016666666666666666,
+     "interval": [
+      0.0029481597621903942,
+      0.08855129817089587
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "robust_z": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_scale": {
+    "rules_single": {
+     "caught": 32,
+     "planted": 60,
+     "rate": 0.5333333333333333,
+     "interval": [
+      0.4089342693342656,
+      0.6537209404634525
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 49,
+     "planted": 60,
+     "rate": 0.8166666666666667,
+     "interval": [
+      0.7008024615073324,
+      0.8944220315709903
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_coarse": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "detector_unseen": {
+     "caught": 2,
+     "planted": 60,
+     "rate": 0.03333333333333333,
+     "interval": [
+      0.00918931917345028,
+      0.11363774365849509
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "robust_z": {
+     "caught": 42,
+     "planted": 60,
+     "rate": 0.7,
+     "interval": [
+      0.5749129195048436,
+      0.8010183392814655
+     ]
+    },
+    "isolation_forest": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_special": {
+    "rules_single": {
+     "caught": 26,
+     "planted": 60,
+     "rate": 0.43333333333333335,
+     "interval": [
+      0.3157239672037577,
+      0.558965613200806
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 51,
+     "planted": 60,
+     "rate": 0.85,
+     "interval": [
+      0.7388541082856402,
+      0.9190255945904007
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_scale": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "detector_unseen": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 6,
+     "planted": 60,
+     "rate": 0.1,
+     "interval": [
+      0.04664283420129568,
+      0.2014946482260861
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "qty_zero": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "side_flip": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 58,
+     "planted": 60,
+     "rate": 0.9666666666666667,
+     "interval": [
+      0.8863622563415049,
+      0.9908106808265498
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 58,
+     "planted": 60,
+     "rate": 0.9666666666666667,
+     "interval": [
+      0.8863622563415049,
+      0.9908106808265498
+     ]
+    },
+    "detector_unseen": {
+     "caught": 7,
+     "planted": 60,
+     "rate": 0.11666666666666667,
+     "interval": [
+      0.05767720608618363,
+      0.22178788124005724
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 58,
+     "planted": 60,
+     "rate": 0.9666666666666667,
+     "interval": [
+      0.8863622563415049,
+      0.9908106808265498
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "price_qty_swap": {
+    "rules_single": {
+     "caught": 52,
+     "planted": 60,
+     "rate": 0.8666666666666667,
+     "interval": [
+      0.7583484022266194,
+      0.9308589055482808
+     ]
+    },
+    "detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector_unseen": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "quote_wrong": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "stale_price": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 9,
+     "planted": 60,
+     "rate": 0.15,
+     "interval": [
+      0.08097440540959934,
+      0.26114589171435976
+     ]
+    },
+    "detector_unseen": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 5,
+     "planted": 60,
+     "rate": 0.08333333333333333,
+     "interval": [
+      0.036120456373126573,
+      0.18068942115539607
+     ]
+    },
+    "robust_z": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "interpolated": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 9,
+     "planted": 60,
+     "rate": 0.15,
+     "interval": [
+      0.08097440540959934,
+      0.26114589171435976
+     ]
+    },
+    "detector_unseen": {
+     "caught": 8,
+     "planted": 60,
+     "rate": 0.13333333333333333,
+     "interval": [
+      0.06914109445171926,
+      0.2416515977733807
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 11,
+     "planted": 60,
+     "rate": 0.18333333333333332,
+     "interval": [
+      0.10557796842900964,
+      0.29919753849266756
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "foreign_rows": {
+    "rules_single": {
+     "caught": 33,
+     "planted": 60,
+     "rate": 0.55,
+     "interval": [
+      0.424919357903237,
+      0.6690634567933404
+     ]
+    },
+    "detector": {
+     "caught": 15,
+     "planted": 60,
+     "rate": 0.25,
+     "interval": [
+      0.15776522471268753,
+      0.37232070180442606
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 15,
+     "planted": 60,
+     "rate": 0.25,
+     "interval": [
+      0.15776522471268753,
+      0.37232070180442606
+     ]
+    },
+    "detector_unseen": {
+     "caught": 23,
+     "planted": 60,
+     "rate": 0.38333333333333336,
+     "interval": [
+      0.2708827229561798,
+      0.5098240427518066
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 40,
+     "planted": 60,
+     "rate": 0.6666666666666666,
+     "interval": [
+      0.5405686635056333,
+      0.7727073854829576
+     ]
+    },
+    "robust_z": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "isolation_forest": {
+     "caught": 24,
+     "planted": 60,
+     "rate": 0.4,
+     "interval": [
+      0.28569490454383006,
+      0.5263394660630154
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_shift": {
+    "rules_single": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "detector": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "detector_unseen": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 57,
+     "planted": 60,
+     "rate": 0.95,
+     "interval": [
+      0.8629948343000966,
+      0.9828504979690988
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "time_copied": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 29,
+     "planted": 60,
+     "rate": 0.48333333333333334,
+     "interval": [
+      0.3617504945033783,
+      0.6069219005977627
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 27,
+     "planted": 60,
+     "rate": 0.45,
+     "interval": [
+      0.3309365432066596,
+      0.5750806420967631
+     ]
+    },
+    "detector_unseen": {
+     "caught": 28,
+     "planted": 60,
+     "rate": 0.4666666666666667,
+     "interval": [
+      0.3462790595365474,
+      0.5910657306657344
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 29,
+     "planted": 60,
+     "rate": 0.48333333333333334,
+     "interval": [
+      0.3617504945033783,
+      0.6069219005977627
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "replay": {
+    "rules_single": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector": {
+     "caught": 17,
+     "planted": 60,
+     "rate": 0.2833333333333333,
+     "interval": [
+      0.1850682836411917,
+      0.40767285267364006
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 18,
+     "planted": 60,
+     "rate": 0.3,
+     "interval": [
+      0.19898166071853443,
+      0.4250870804951564
+     ]
+    },
+    "detector_unseen": {
+     "caught": 9,
+     "planted": 60,
+     "rate": 0.15,
+     "interval": [
+      0.08097440540959934,
+      0.26114589171435976
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 17,
+     "planted": 60,
+     "rate": 0.2833333333333333,
+     "interval": [
+      0.1850682836411917,
+      0.40767285267364006
+     ]
+    },
+    "robust_z": {
+     "caught": 43,
+     "planted": 60,
+     "rate": 0.7166666666666667,
+     "interval": [
+      0.59232714732636,
+      0.8149317163588082
+     ]
+    },
+    "isolation_forest": {
+     "caught": 3,
+     "planted": 60,
+     "rate": 0.05,
+     "interval": [
+      0.01714950203090107,
+      0.1370051656999034
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "deleted": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 4,
+     "planted": 60,
+     "rate": 0.06666666666666667,
+     "interval": [
+      0.026228698542249244,
+      0.15925357408741433
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   },
+   "duplicated": {
+    "rules_single": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "detector": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_two_seeds": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "detector_unseen": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_and_detector": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    },
+    "robust_z": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "isolation_forest": {
+     "caught": 0,
+     "planted": 60,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.060171853034227174
+     ]
+    },
+    "rules_cross": {
+     "caught": 60,
+     "planted": 60,
+     "rate": 1.0,
+     "interval": [
+      0.9398281469657729,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "reference_rows": 17700542,
+ "sample_rows": 6260614,
+ "leads_file": {
+  "leads": 1766,
+  "away_from_faults": 1188,
+  "faults": 3240,
+  "held": 563,
+  "share": 0.17376543209876544,
+  "most": 1360,
+  "most_share": 0.41975308641975306
+ },
+ "steps": [
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-07-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-08-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-09-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-10-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-11-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-12-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 10000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-07-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-08-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-09-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-10-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-11-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 10000
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-12-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-07-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-08-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-09-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-10-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-11-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-12-01",
+   "original_price_step": 1000000,
+   "price_step": 1000000,
+   "original_quantity_step": 100000,
+   "quantity_step": 100000
+  }
+ ],
+ "short_blocks": {
+  "interpolated": {
+   "short": 24,
+   "planted": 180
+  },
+  "stale_price": {
+   "short": 9,
+   "planted": 180
+  }
+ },
+ "day_check": [
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-07-01",
+   "changed": false,
+   "auc": 0.9983323713323713,
+   "top_features": "median log size; share of repeated times; spread of log sizes",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-07-01",
+   "changed": true,
+   "auc": 1.0,
+   "top_features": "median log size; number of trades; spread of log sizes",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-08-01",
+   "changed": false,
+   "auc": 0.9975675805675805,
+   "top_features": "median log size; number of trades; price range, steps",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-09-01",
+   "changed": false,
+   "auc": 0.9969232804232804,
+   "top_features": "median log size; spread of log sizes; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-10-01",
+   "changed": false,
+   "auc": 0.9976926406926407,
+   "top_features": "median log size; spread of log sizes; number of trades",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-11-01",
+   "changed": false,
+   "auc": 0.9956339586339586,
+   "top_features": "median log size; number of trades; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "ETHUSDT",
+   "day": "2026-12-01",
+   "changed": false,
+   "auc": 0.9976238576238576,
+   "top_features": "median log size; share of repeated times; number of trades",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-07-01",
+   "changed": false,
+   "auc": 0.9324170274170274,
+   "top_features": "median log size; share of repeated times; number of trades",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-07-01",
+   "changed": true,
+   "auc": 1.0,
+   "top_features": "share of whole-number sizes; median log size; number of trades",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-08-01",
+   "changed": false,
+   "auc": 0.9093157768157768,
+   "top_features": "median log size; price range, steps; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-09-01",
+   "changed": false,
+   "auc": 0.9403482443482444,
+   "top_features": "median log size; share of repeated times; price range, steps",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-10-01",
+   "changed": false,
+   "auc": 0.9385699855699856,
+   "top_features": "median log size; price range, steps; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-11-01",
+   "changed": false,
+   "auc": 0.9241599326599327,
+   "top_features": "median log size; number of trades; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "LTCUSDT",
+   "day": "2026-12-01",
+   "changed": false,
+   "auc": 0.8829684944684945,
+   "top_features": "median log size; share of repeated times; price range, steps",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-07-01",
+   "changed": false,
+   "auc": 0.9908759018759019,
+   "top_features": "median log size; share of repeated times; number of trades",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-07-01",
+   "changed": true,
+   "auc": 1.0,
+   "top_features": "share of whole-number sizes; number of trades; share of volume bought by the taker",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-08-01",
+   "changed": false,
+   "auc": 0.9531087061087061,
+   "top_features": "price range, steps; median log size; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-09-01",
+   "changed": false,
+   "auc": 0.986981721981722,
+   "top_features": "median log size; share of repeated times; price range, steps",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-10-01",
+   "changed": false,
+   "auc": 0.956594276094276,
+   "top_features": "median log size; spread of log sizes; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-11-01",
+   "changed": false,
+   "auc": 0.940064454064454,
+   "top_features": "median log size; number of trades; share of repeated times",
+   "why": ""
+  },
+  {
+   "pair": "SOLUSDT",
+   "day": "2026-12-01",
+   "changed": false,
+   "auc": 0.9543148148148148,
+   "top_features": "median log size; number of trades; share of repeated times",
+   "why": ""
+  }
+ ],
+ "versions": {
+  "python": "3.12.14",
+  "numpy": "2.1.3",
+  "pandas": "2.2.3",
+  "scikit-learn": "1.9.1",
+  "lightgbm": "4.7.0"
+ }
+}

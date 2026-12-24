@@ -8,6 +8,8 @@ import numpy as np
 import pandas as pd
 
 WIDTH = 17
+# The detector's training seeds. Here, so that they can be read without LightGBM.
+SEEDS = range(5)
 _C = WIDTH // 2
 _OTHERS = [i for i in range(WIDTH) if i != _C]
 _PRICE, _QTY, _SIDE, _TIME = range(4)

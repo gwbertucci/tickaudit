@@ -250,8 +250,11 @@
 - [ ] **Step 3: Implement.** Refit once per distinct set of removed pairs, not per kind, with two seeds. For refits, set the threshold on a fixed random sample of at most 500,000 rule-passing rows per pair-day, and score all planted rows. Each rate carries a 95% Wilson interval.
 - [ ] **Step 4: Run.** Expected: all pass.
 - [ ] **Step 5: Trial on one pair first** (LTCUSDT, six days), and read the table for anything too good or impossible. Check by eye ten faults that the detector caught and ten it missed.
+  **Changed on 24 December 2026, before any run:** the trial uses other dates (LTCUSDT and SOLUSDT on 2023-03-24, 2024-12-31 and 2025-01-01), so that nobody has seen a detector score on the six benchmark days before the one run that counts.
 - [ ] **Step 6: Run the full benchmark once, seed 0,** in the background; expected within an hour. The table is published as it comes out. Any later change to features, kinds or settings is written in the build record with the reason, and both tables are kept.
 - [ ] **Checkpoint:** "Add the benchmark".
+
+**The scored run, 24 December 2026.** Run once, with seed 0, on the six benchmark days and three pairs: 17.8 million trades, 3,240 planted faults, 40 minutes. Its numbers are in `docs/benchmark/` as they came out. Nothing in the features, edits, fault kinds or settings changed after the trial or after the run. The code was reviewed before the run, and nobody had seen a detector score on those days. While it ran, the sentences under the table were made clearer; `benchmark.md` was then written again by the same command's code from the run's `benchmark.json`, and every line of its tables is the same in both.
 
 ### Task 9: The server
 

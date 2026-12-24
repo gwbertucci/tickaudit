@@ -15,11 +15,14 @@ from pathlib import Path
 BASE = "https://data.binance.vision/data"
 
 PAIRS = ["ETHUSDT", "SOLUSDT", "LTCUSDT"]
+BENCHMARK_DAYS = [
+    "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01",
+]
 DAYS = [
     "2023-03-24",  # spot halted for about two and a half hours
     "2024-12-31", "2025-01-01",  # either side of millisecond to microsecond times
     "2025-10-10",  # extreme prints that Binance called a display issue
-    "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01",
+    *BENCHMARK_DAYS,
 ]
 
 

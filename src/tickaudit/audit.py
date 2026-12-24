@@ -293,14 +293,45 @@ def _reasons(day: PairDay, rows: np.ndarray, fold: list) -> list[str]:
     return out
 
 
+def read_days(root: Path, audits: list[DayAudit]) -> list[PairDay]:
+    """The trades of the pair-days of `audits` that could be audited."""
+    return [_trades_only(root, a.pair, a.day) for a in audits if a.error is None]
+
+
+@dataclass
+class Fitted:
+    """What learning holds: the days, their rows that pass the single-file rules, and
+    the detector's models by held-out calendar day.
+    """
+
+    days: list[PairDay]
+    clean: dict[tuple[str, str], np.ndarray]
+    models: dict[str, list]
+
+
+def fit_days(days: list[PairDay]) -> Fitted:
+    """The detector's models over these days. Raises `Refused` where too few rows pass
+    the rules.
+    """
+    from tickaudit import detector
+
+    clean = {(day.pair, day.day): detector.clean_rows(day) for day in days}
+    try:
+        models = detector.fit_folds(days, clean=clean)
+    except ValueError as error:
+        raise Refused(str(error))
+    return Fitted(days, clean, models)
+
+
 def learn(
-    root: Path, audits: list[DayAudit], eligible=None
+    root: Path, audits: list[DayAudit], eligible=None, fitted: Fitted | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The learned detector's leads (pair, day, row, id, score, reasons) and the day
     scores, over the pair-days of `audits` that could be audited.
 
     `eligible` holds, by (pair, day), which rows can become leads; by default those
-    that no rule flagged. Raises `Refused` where there is too little to learn from or a
+    that no rule flagged. With `fitted`, from `fit_days` on the same days, nothing is
+    read or fitted again. Raises `Refused` where there is too little to learn from or a
     learning library cannot be imported, and `UnreadableFile` for a trades file that
     cannot be read any more.
     """
@@ -310,15 +341,11 @@ def learn(
     _load_libraries()
     from tickaudit import daycheck, detector
 
-    audited = [audit for audit in audits if audit.error is None]
     if eligible is None:
-        eligible = {(audit.pair, audit.day): ~audit.flagged for audit in audited}
-    days = [_trades_only(root, audit.pair, audit.day) for audit in audited]
-    clean = {(day.pair, day.day): detector.clean_rows(day) for day in days}
-    try:
-        models = detector.fit_folds(days, clean=clean)
-    except ValueError as error:  # too few rows that pass the rules
-        raise Refused(str(error))
+        eligible = {(a.pair, a.day): ~a.flagged for a in audits if a.error is None}
+    if fitted is None:
+        fitted = fit_days(read_days(root, audits))
+    days, models = fitted.days, fitted.models
     scores = detector.score_folds(
         days,
         models=models,
