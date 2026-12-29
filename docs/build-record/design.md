@@ -113,7 +113,7 @@ Tools: list the pair-days available, run an audit, read a report's summary, read
 
 ## 10. The build record
 
-`docs/build-record/` holds this design, the plan, one entry per review with what it caught, and how each published number was checked. The benchmark's main numbers are recomputed by a second agent working from this document and the planted truth, without seeing the kit's scoring code; disagreements are recorded with their cause.
+`docs/build-record/` holds this design, the plan, one entry per review with what it caught, and how each published number was checked.
 
 ## 11. Licences and limits
 

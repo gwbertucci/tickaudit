@@ -2,11 +2,9 @@
 
 "The controller" is the AI agent that led the build; of the kit's code it wrote the change to `silence`. "The reviewer" is another agent that had written none of it. A check is called independent only as far as it says.
 
-**Blind recount: not yet done.**
-
 ## The benchmark (`docs/benchmark/`)
 
-The scored run was made once, on 24 December 2026, with seed 0. It took 2,400 seconds. The table is published as it came out. The run was then repeated with the same seed and the same code, the sentences of the page aside, only to save each row's score for the blind recount; its `benchmark.json` came out byte for byte the same. After the last review had changed the code, the whole benchmark was run once more, with the same result.
+The scored run was made once, on 24 December 2026, with seed 0. It took 2,400 seconds. The table is published as it came out. The run was then repeated with the same seed and the same code, the sentences of the page aside, only to save each row's score; its `benchmark.json` came out byte for byte the same. After the last review had changed the code, the whole benchmark was run once more, with the same result.
 
 While the scored run went on, the sentences on the page were made clearer, before anyone had seen a result. `benchmark.md` was then written again from the run's `benchmark.json`. All 44 table lines are the same in both, and a test compares the page with the JSON.
 

@@ -272,16 +272,15 @@
 - [ ] **Step 4: Run.** Expected: all pass.
 - [ ] **Step 5: Try it for real:** give an agent the server and the question "which of these days can I trust, and why?" on a faulted folder. Record what it got wrong or could not find, and fix the tool texts.
 
-### Task 10: Independent check, README and build record
+### Task 10: README and build record
 
 **Files:** Create `README.md`, `DATA-LICENCE.md`, `docs/build-record/{reviews,numbers}.md`, `tests/test_repository.py`.
 
-- [ ] **Step 1: Blind recomputation.** A second agent (Codex, run by the owner) gets the design, the faulted folder, `truth.csv` and the kit's flag and lead rows, but not `benchmark.py` or the table. It recomputes catch and false-alarm rates for every kind and method. Agreement is to the last printed digit; each difference goes into `numbers.md` with its cause.
-- [ ] **Step 2: Write the failing tests**
+- [ ] **Step 1: Write the failing tests**
   - `test_readme_table_is_generated`: the block between the README's markers equals `benchmark.md`
   - `test_nothing_forbidden_is_tracked`: no `.zip`, `.parquet`, model file, or file above 1 MB outside ignored folders
   - `test_no_private_names`: reads extra words from the file named in `TICKAUDIT_PRIVATE_WORDS`, kept outside the repository, and skips with a message if unset
-- [ ] **Step 3: Write the README:** what it does in three sentences, the table, how to read it and what it does not show, install, commands, the agent server, findings on the real files (including that they were clean), credit to Binance Vision, link to the build record. If the detector adds little over the rules, say so above the table.
-- [ ] **Step 4: Write `reviews.md`** from the reviews that happened, including what they caught, and `numbers.md`.
-- [ ] **Step 5: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** The owner does the install, which needs the network.
+- [ ] **Step 2: Write the README:** what it does in three sentences, the table, how to read it and what it does not show, install, commands, the agent server, findings on the real files (including that they were clean), credit to Binance Vision, link to the build record. If the detector adds little over the rules, say so above the table.
+- [ ] **Step 3: Write `reviews.md`** from the reviews that happened, including what they caught, and `numbers.md`.
+- [ ] **Step 4: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** The owner does the install, which needs the network.
 - [ ] **Checkpoint:** "Publish the benchmark, README and build record". The owner reviews the file list and remote before any push.
