@@ -190,7 +190,7 @@ Three agents that had only this server were tried, an anecdote and not a rate. T
 
 30 pair-days were audited as published: ETHUSDT, SOLUSDT and LTCUSDT on ten dates from 2023-03-24 to 2026-12-01, each with its aggregated trades and candles, 45,586,673 trades in all. None of the 11 rules was broken. The only thing listed as worth knowing was a stretch without trades of more than two and a half hours on 2023-03-24, the same in all three pairs: 152 minutes, for 80 of which the candle files have no candle and for 72 an empty one.
 
-The rules were written after these same files had been measured, so this shows that the files are consistent, not how the rules do on unseen ones. The benchmark's files are among them, so the rules' 0.00 false alarms above show no more than that. The detector was run on them afterwards: `--learn` gave 4,542 leads, about one per 10,000 rows, as it gives on any file. They have not been looked through, and say nothing about errors. The kit has not yet found a real error.
+The rules were written after these same files had been measured, so this shows that the files are consistent, not how the rules do on unseen ones. The benchmark's files are among them, so the rules' 0.00 false alarms above show no more than that. The detector was run on them afterwards: `--learn` gave 4,542 leads, about one per 10,000 rows, as it gives on any file. They were then looked through: none was shown to be a wrong record. About two thirds are price jumps, many from the crash of 10 October 2025. The detector gave no lead on eight bursts of about $8 million each, the strangest trades in the files. The kit has not yet found a real error.
 
 ## How it was built
 

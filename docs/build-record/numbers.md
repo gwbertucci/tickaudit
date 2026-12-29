@@ -47,7 +47,9 @@ Before the scored run, the benchmark was tried on six other files: LTCUSDT and S
 
 ## Not run
 
-Everything was run on Python 3.12 on one Mac. No run is on record on Python 3.11, on Linux or on Windows, of an installed package, or of a whole `fetch`.
+Everything was run on Python 3.12 on one Mac. No run is on record on Python 3.11, on Linux or on Windows, or of a whole `fetch`.
+
+The kit was also installed from a clone into an empty environment, which brought newer libraries (pandas 3.1.2 instead of 2.2.3, numpy 2.5.5, pyarrow 27.0.0, scikit-learn 1.10.0). All tests passed there but the three that are skipped without a list of private words. The audit of the 30 pair-days, and the leads and day scores of three of them, came out the same byte for byte. The benchmark was not run there.
 
 ## Other numbers in the README
 
@@ -56,7 +58,8 @@ A test (`tests/test_repository.py`) holds the README's numbers to the JSON and t
 | Number | Source |
 | --- | --- |
 | 40 minutes, 11 cores, 18 GB | the clock of the scored run, and the computer it ran on. Its peak memory was not recorded |
-| 17 minutes, 6.4 GB, 4,542 leads | the controller's two runs of `audit --learn` on all 30 pair-days, 45,586,673 trades: 1,009 and 1,042 seconds, no failure, days scored 0.92 to 1.00, and all six files the same byte for byte. The memory is that of the largest process at its peak, measured in the second run only. Nobody has looked through the leads |
+| 17 minutes, 6.4 GB, 4,542 leads | the controller's two runs of `audit --learn` on all 30 pair-days, 45,586,673 trades: 1,009 and 1,042 seconds, no failure, days scored 0.92 to 1.00, and all six files the same byte for byte. The memory is that of the largest process at its peak, measured in the second run only |
+| two thirds price jumps, eight bursts of about $8 million | the controller's look through the leads after a third run, which gave 4,542 again. It was an exploration: the types were set after the features were known, nobody has repeated it, and its scripts are not in the repository. 3,079 leads are price jumps, 2,076 of them on 2025-10-10. The bursts are groups of 27,948 to 45,870 ETHUSDT trades with one time stamp, between 21:54:59 and 22:04:22 UTC that day, worth 8.07 to 8.45 million USDT each. The trades, aggregated trades and candles agree on all of this, and there was no second source, so an error that Binance repeats in all three would not have shown |
 | about 1.3 GB | the sizes of the 18 copies with faults that `score` keeps while it runs, added up by the reviewer |
 | about 650 MB | the sizes of the 90 files that `fetch` downloads |
 | from 79% to 2% | the reviewer's trial of the detector: LTCUSDT, one training day, two seeds, random edits |

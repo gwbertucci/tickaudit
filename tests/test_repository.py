@@ -38,6 +38,8 @@ STATED = {
         "the runs of `audit --learn` on the whole download",
     "4,542 leads, about one per 10,000 rows":
         "the runs of `audit --learn` on the whole download",
+    "the crash of 10 October 2025": "the look through the leads",
+    "eight bursts of about $8 million each": "the look through the leads",
     "the benchmark took 40 minutes": "the clock of the scored run",
     "about 1.3 GB": "the sizes of the copies that `score` keeps while it runs",
     "about 650 MB": "the sizes of the files that fetch downloads",
