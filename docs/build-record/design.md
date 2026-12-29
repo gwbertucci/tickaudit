@@ -36,7 +36,7 @@ Consequences:
 
 Version 0.1 (this plan): Binance trades, aggregated trades and candles; rules, detector, benchmark, server, build record.
 
-Version 0.2 (a separate plan): quote files, from Tardis and from Databento, with book checks. Results on licensed Databento files stay private.
+Version 0.2 (a separate plan): quote files, from Tardis and from Databento, with book checks.
 
 Later: US equities from IEX's historical files, once IEX confirms in writing that results and extracts may be published.
 

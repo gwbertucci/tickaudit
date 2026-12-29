@@ -1,7 +1,5 @@
 # tickaudit 0.1 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A tested command-line kit that audits Binance spot trade files with exact rules and a learned detector, scores both on real days with planted faults, and serves its reports to AI agents.
 
 **Architecture:** A reader turns each pair-day into integer tables. Rules and the detector work on those tables and return row spans; one report writer turns spans into files. The benchmark writes a faulted copy of real days in the same layout and runs the ordinary audit on it, so it scores the code a user runs.
@@ -22,7 +20,7 @@
 - Alert budget 1 per 10,000. Window 17 trades. Five seeds. Ten faults per kind per pair-day, at least 100 rows apart.
 - No file names a private project, employer, client or path outside the repository.
 - Tests: `python -m pytest tests -q -p no:cacheprovider` from the repository root. Real files are read from the folder in the environment variable `TICKAUDIT_DATA`.
-- Agents here cannot run Git. G runs `git init` before Task 1 and commits at each **Checkpoint**; the agent supplies the file list and message.
+- Agents here cannot run Git. The owner runs `git init` before Task 1 and commits at each **Checkpoint**; the agent supplies the file list and message.
 
 ## Review Focus
 
@@ -278,12 +276,12 @@
 
 **Files:** Create `README.md`, `DATA-LICENCE.md`, `docs/build-record/{reviews,numbers}.md`, `tests/test_repository.py`.
 
-- [ ] **Step 1: Blind recomputation.** A second agent (Codex, run by G) gets the design, the faulted folder, `truth.csv` and the kit's flag and lead rows, but not `benchmark.py` or the table. It recomputes catch and false-alarm rates for every kind and method. Agreement is to the last printed digit; each difference goes into `numbers.md` with its cause.
+- [ ] **Step 1: Blind recomputation.** A second agent (Codex, run by the owner) gets the design, the faulted folder, `truth.csv` and the kit's flag and lead rows, but not `benchmark.py` or the table. It recomputes catch and false-alarm rates for every kind and method. Agreement is to the last printed digit; each difference goes into `numbers.md` with its cause.
 - [ ] **Step 2: Write the failing tests**
   - `test_readme_table_is_generated`: the block between the README's markers equals `benchmark.md`
   - `test_nothing_forbidden_is_tracked`: no `.zip`, `.parquet`, model file, or file above 1 MB outside ignored folders
   - `test_no_private_names`: reads extra words from the file named in `TICKAUDIT_PRIVATE_WORDS`, kept outside the repository, and skips with a message if unset
 - [ ] **Step 3: Write the README:** what it does in three sentences, the table, how to read it and what it does not show, install, commands, the agent server, findings on the real files (including that they were clean), credit to Binance Vision, link to the build record. If the detector adds little over the rules, say so above the table.
 - [ ] **Step 4: Write `reviews.md`** from the reviews that happened, including what they caught, and `numbers.md`.
-- [ ] **Step 5: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** G does the install, which needs the network.
-- [ ] **Checkpoint:** "Publish the benchmark, README and build record". G reviews the file list and remote before any push.
+- [ ] **Step 5: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** The owner does the install, which needs the network.
+- [ ] **Checkpoint:** "Publish the benchmark, README and build record". The owner reviews the file list and remote before any push.
