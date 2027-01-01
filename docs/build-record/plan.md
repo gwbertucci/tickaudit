@@ -20,7 +20,7 @@
 - Alert budget 1 per 10,000. Window 17 trades. Five seeds. Ten faults per kind per pair-day, at least 100 rows apart.
 - No file names a private project, employer, client or path outside the repository.
 - Tests: `python -m pytest tests -q -p no:cacheprovider` from the repository root. Real files are read from the folder in the environment variable `TICKAUDIT_DATA`.
-- Agents here cannot run Git. The owner runs `git init` before Task 1 and commits at each **Checkpoint**; the agent supplies the file list and message.
+- Claude cannot run Git here. I run `git init` before Task 1 and commit at each **Checkpoint**; Claude supplies the file list and message.
 
 ## Review Focus
 
@@ -282,5 +282,5 @@
   - `test_no_private_names`: reads extra words from the file named in `TICKAUDIT_PRIVATE_WORDS`, kept outside the repository, and skips with a message if unset
 - [ ] **Step 2: Write the README:** what it does in three sentences, the table, how to read it and what it does not show, install, commands, the agent server, findings on the real files (including that they were clean), credit to Binance Vision, link to the build record. If the detector adds little over the rules, say so above the table.
 - [ ] **Step 3: Write `reviews.md`** from the reviews that happened, including what they caught, and `numbers.md`.
-- [ ] **Step 4: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** The owner does the install, which needs the network.
-- [ ] **Checkpoint:** "Publish the benchmark, README and build record". The owner reviews the file list and remote before any push.
+- [ ] **Step 4: Run the whole suite, then install into a clean environment and run `tickaudit audit`.** I do the install, which needs the network.
+- [ ] **Checkpoint:** "Publish the benchmark, README and build record". I review the file list and remote before any push.

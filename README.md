@@ -194,7 +194,7 @@ The rules were written after these same files had been measured, so this shows t
 
 ## How it was built
 
-AI agents wrote the code under written rulings, and another agent that had not written it reviewed each task, planting damage in the code to see whether the tests noticed. A person approved the design, the plan and every commit. The reviews found a stray quotation mark that made the reader drop trades without a word, and one damaged training day that cut the share of moved prices the detector found from 79% to 2%. A review also pointed out that the first scoring rule gave too few leads for the faults planted. At most 42% could have been caught, on average, by any method, so the rule was changed before the benchmark was run.
+I directed this project, and Claude wrote the code. I approved the design, the plan and every commit. A second Claude, which had written none of the code, reviewed each step and broke things on purpose to see whether the tests noticed. The reviews found a stray quotation mark that made the reader drop trades without a word, and one damaged training day that cut the share of moved prices the detector found from 79% to 2%. A review also pointed out that the first scoring rule gave too few leads for the faults planted. At most 42% could have been caught, on average, by any method, so the rule was changed before the benchmark was run.
 
 The build record holds the [design](docs/build-record/design.md), the [plan](docs/build-record/plan.md), [what each review caught](docs/build-record/reviews.md) and [how each published number was checked](docs/build-record/numbers.md), with what was not checked.
 

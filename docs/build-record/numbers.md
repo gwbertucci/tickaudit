@@ -1,6 +1,6 @@
 # How the published numbers were checked
 
-"The controller" is the AI agent that led the build; of the kit's code it wrote the change to `silence`. "The reviewer" is another agent that had written none of it. A check is called independent only as far as it says.
+"The controller" is the Claude session that led the build; of the kit's code it wrote the change to `silence`. "The reviewer" is another session that had written none of it. A check is called independent only as far as it says.
 
 ## The benchmark (`docs/benchmark/`)
 

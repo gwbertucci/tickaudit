@@ -1,6 +1,6 @@
 # What the reviews caught
 
-The kit was built in ten tasks. For each one, the **builder** (an AI agent) wrote the tests and the code, and the **reviewer** (another agent, which had written none of it) tried to break them. The **controller** (a third agent) wrote the rulings that both worked under and made checks of its own. The **owner**, a person, approved the design, the plan and every commit.
+The kit was built in ten tasks. For each one, one Claude session (the **builder**) wrote the tests and the code, and another that had written none of it (the **reviewer**) tried to break them. A third (the **controller**) wrote the rulings that both worked under and made checks of its own. I approved the design, the plan and every commit.
 
 Builders and reviewers also planted damage in the code to see whether a test would fail. Where a damage that mattered passed, the tests were changed. A few small gaps were left.
 
@@ -21,7 +21,7 @@ Below is what the reviews caught, and what was left as it is. A few points had b
 - The builder pointed out that a slow path the controller had asked for, for very large numbers, could only ever give one answer. It was removed.
 - Left: on a day under 1,000 rows one odd value is enough to change the step that `grid` finds. A looser limit would fail sound rows on thin pairs, so the note says it instead.
 
-**The change to `silence`.** As designed, the rule looked only between trades, so a trades file cut short went unnoticed. The owner agreed to count the time from midnight to the first trade and from the last trade to midnight. The controller wrote that change. Its review found that a file with no trade inside its day got a pass. It now says that it could not be checked.
+**The change to `silence`.** As designed, the rule looked only between trades, so a trades file cut short went unnoticed. I agreed to count the time from midnight to the first trade and from the last trade to midnight. The controller wrote that change. Its review found that a file with no trade inside its day got a pass. It now says that it could not be checked.
 
 ## 3. The cross-file rules
 
@@ -51,7 +51,7 @@ Below is what the reviews caught, and what was left as it is. A few points had b
 - The reviewer looked for a shortcut or a leak between days and found none.
 - Decided against: adding the neighbours of damaged rows to the training, though such a neighbour sometimes outranks the damaged row. On real files the gain would have been small, and it would have been a change made after seeing results.
 
-**The change to what counts as caught.** As designed, each method was to be judged by its leads, one per 10,000 rows. With 180 faults planted in each file they would have competed for so few leads that no method could have caught more than 42% on average. The owner agreed to read every method at the level that one in 10,000 untouched rows exceeds. This was settled before any scored run. The trial run was also moved to other dates, so that nobody saw a detector's score on the benchmark days before the one run that counts.
+**The change to what counts as caught.** As designed, each method was to be judged by its leads, one per 10,000 rows. With 180 faults planted in each file they would have competed for so few leads that no method could have caught more than 42% on average. I agreed to read every method at the level that one in 10,000 untouched rows exceeds. This was settled before any scored run. The trial run was also moved to other dates, so that nobody saw a detector's score on the benchmark days before the one run that counts.
 
 ## 7. The day check and `--learn`
 
@@ -85,7 +85,7 @@ Below is what the reviews caught, and what was left as it is. A few points had b
 
 ## The kit as a whole
 
-After the ten tasks, one more agent that had written none of the kit read all of it.
+After the ten tasks, one more session that had written none of the kit read all of it.
 
 - A pair-day with candles or aggregated trades but no trades file was named nowhere, and the audit ended as if nothing were wrong. It is named now, and the exit status is 1.
 - The README's first table gave the cross-file rules 0.00 false alarms beside 100% caught. The 0.00 came from the undamaged files. In the damaged copies these rules name 1,838 of every 10,000 undamaged rows. Both numbers now stand in the table.
