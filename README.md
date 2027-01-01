@@ -1,5 +1,7 @@
 # tickaudit
 
+[![tests](https://github.com/gwbertucci/tickaudit/actions/workflows/tests.yml/badge.svg)](https://github.com/gwbertucci/tickaudit/actions/workflows/tests.yml)
+
 Bad market data can spoil a backtest without anyone noticing. tickaudit checks files of exchange trades for damage: rows that are missing, repeated or out of order, and prices, sizes, sides or times that are wrong. Eleven exact rules say what is broken, and a learned detector adds leads: rows that break no rule but look unlike the trades around them. It reads Binance's public spot files, comes with a benchmark of 3,240 faults planted in real trading days, and can serve its reports to AI agents.
 
 <picture>
@@ -137,7 +139,7 @@ Derived from Binance Vision data. Binance does not endorse this work. These tabl
 
 ## Install
 
-Python 3.11 or later; so far tested only on Python 3.12, on a Mac. It is not on PyPI, so install it from a copy of this repository, in a virtual environment:
+Python 3.11 or later. It was built on a Mac, and every upload is tested on Linux and Windows with Python 3.11, 3.12 and 3.14. It is not on PyPI, so install it from a copy of this repository, in a virtual environment:
 
 ```
 git clone https://github.com/gwbertucci/tickaudit.git
@@ -146,6 +148,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install .
 ```
+
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
 
 The agent server also needs `pip install "mcp>=2,<3"`. On a Mac, LightGBM, which the detector uses, may ask for the OpenMP library: `brew install libomp`.
 

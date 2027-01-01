@@ -198,7 +198,8 @@ def _computed(result: dict) -> list[str]:
     assert max(alarms[column] for column in scored) <= 1
     untouched = [day["auc"] for day in result["day_check"] if not day["changed"]]
     python = tomllib.loads(_text("pyproject.toml"))["project"]["requires-python"]
-    tested = ".".join(result["versions"]["python"].split(".")[:2])
+    workflow = _text(".github/workflows/tests.yml")
+    *versions, newest = re.findall(r"[\d.]+", re.search(r"python-version: (\[.*\])", workflow)[1])
     away = _percent(leads["away_from_faults"], leads["leads"])
     by_ids = sum(
         kinds[kind]["columns"]["rules_single"]["caught"]
@@ -245,7 +246,7 @@ def _computed(result: dict) -> list[str]:
         f"scored {min(untouched):.2f} to {max(untouched):.2f}, where 1 means",
         f"At most {_percent(leads['most'], planted)}% could have been caught, on average",
         f"Python {python.removeprefix('>=')} or later",
-        f"tested only on Python {tested}",
+        f"tested on Linux and Windows with Python {', '.join(versions)} and {newest}",
         f"{len(fetch.PAIRS) * len(fetch.DAYS)} pair-days",
         f"{COUNT[len(fetch.DAYS)]} dates from {min(fetch.DAYS)} to {max(fetch.DAYS)}",
         f"None of the {len(SINGLE) + len(CROSS)} rules was broken",
