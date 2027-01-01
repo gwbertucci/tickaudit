@@ -304,10 +304,8 @@ def test_unseen_removes_the_pairs(ran):
         row = ran["result"]["kinds"][name]
         assert row["unseen_reuses_full_model"] == (not kind.reproduced_by)
         assert row["removed_edits"] == sorted(map(list, kind.reproduced_by))
-    marked = [
-        line for line in (ran["out"] / "benchmark.md").read_text().splitlines()
-        if line.startswith("|") and "†" in line
-    ]
+    text = (ran["out"] / "benchmark.md").read_text(encoding="utf-8")
+    marked = [x for x in text.splitlines() if x.startswith("|") and "†" in x]
     assert len(marked) == 3
 
 
@@ -700,7 +698,7 @@ def test_a_failed_planting_names_no_folder_to_empty(tmp_path):
 
 
 def test_the_printed_cells_are_those_of_the_json(ran):
-    text = (ran["out"] / "benchmark.md").read_text()
+    text = (ran["out"] / "benchmark.md").read_text(encoding="utf-8")
     rows = [
         [cell.strip() for cell in line.split("|")[1:-1]]
         for line in text.splitlines() if line.startswith("|")

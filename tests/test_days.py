@@ -103,7 +103,7 @@ def view_file(root, view):
 def write(root, view, text):
     path = view_file(root, view)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path
 
 

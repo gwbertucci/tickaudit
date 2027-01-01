@@ -937,7 +937,7 @@ def test_text_from_a_file_is_quoted(tmp_path, where):
     if where == "a line":
         lines = path.read_text().splitlines()
         lines[3] = HOSTILE
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
         with zipfile.ZipFile(path.with_suffix(".zip"), "w") as archive:
             archive.writestr(HOSTILE[:200], "1")
