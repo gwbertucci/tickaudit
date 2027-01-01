@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pytest
-from conftest import make_day
+from conftest import WINDOWS, make_day
 
 from tickaudit import days
 
@@ -388,6 +388,8 @@ def locked():
     taken = []
 
     def lock(path, mode=0):
+        if WINDOWS:
+            pytest.skip("needs Unix permissions")
         taken.append((path, path.stat().st_mode))
         path.chmod(mode)
 

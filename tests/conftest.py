@@ -1,11 +1,17 @@
 """Tiny made-up pair-days in Binance's layout."""
 
+import os
 from datetime import date
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 SCALE = 10**8
+
+# On Windows chmod can only mark a file as read-only, and a test cannot send Ctrl-C.
+WINDOWS = os.name == "nt"
+unix_only = pytest.mark.skipif(WINDOWS, reason="needs Unix permissions or signals")
 
 
 def _text(units):
@@ -14,7 +20,8 @@ def _text(units):
 
 def _write(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(",".join(map(str, row)) + "\n" for row in rows))
+    text = "".join(",".join(map(str, row)) + "\n" for row in rows)
+    path.write_text(text, newline="\n")  # as in Binance's files, on every system
 
 
 def make_day(

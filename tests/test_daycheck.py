@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import make_day
+from conftest import make_day, unix_only
 from tickaudit import audit, cli, daycheck, detector, report, windows
 from tickaudit.days import PairDay, read_day
 
@@ -356,7 +356,10 @@ def test_ctrl_c_while_learning_is_not_called_a_failure(tmp_path, monkeypatch, ca
 
 @pytest.mark.parametrize(
     "harm, reason",
-    [("unlink", "the trades file is no longer there"), ("chmod", "Permission denied")],
+    [
+        ("unlink", "the trades file is no longer there"),
+        pytest.param("chmod", "Permission denied", marks=unix_only),
+    ],
 )
 def test_a_trades_file_lost_before_learning(
     tmp_path, monkeypatch, capsys, harm, reason

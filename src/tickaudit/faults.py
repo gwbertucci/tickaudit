@@ -5,6 +5,7 @@ was really changed, never from what was meant to be.
 """
 
 import random
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,8 @@ _SHIFT_US = 2_000_000
 _REPLAY_BACK = 200
 # Tries at finding a place for one fault before giving up.
 _TRIES = 10_000
+# Windows, to an account without the right to make links.
+_MAY_NOT_LINK = 1314
 # Where each changed value sits on a line: id,price,qty,quote,time,maker,best
 _FIELD = {"price": 1, "qty": 2, "quote": 3, "time": 4, "maker": 5}
 # The reader takes all of these for a boolean.
@@ -390,6 +393,17 @@ def _check_out(root: Path, out: Path) -> Path:
     return real
 
 
+def _link(link: Path, target: Path) -> None:
+    """`link` pointing to `target`, or a copy where Windows lets this account make none."""
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        link.symlink_to(target)
+    except OSError as error:
+        if getattr(error, "winerror", None) != _MAY_NOT_LINK:
+            raise
+        shutil.copyfile(target, link)
+
+
 def _views(root: Path, pair: str, day: str) -> list[Path | None]:
     """The trades, aggTrades and klines files of one pair-day."""
     return list(map(_find, _stems(root, pair, day)))
@@ -421,9 +435,7 @@ def _plant_day(
         target = out / source.relative_to(root).with_suffix(".csv")
         _write(source, target, len(trades), changes)
         for view in filter(None, views):
-            link = out / view.relative_to(root)
-            link.parent.mkdir(parents=True, exist_ok=True)
-            link.symlink_to(view.resolve())
+            _link(out / view.relative_to(root), view.resolve())
         truth += [
             (kind, pair, day, first, last)
             for kind, first, last in _spans(len(trades), placed)
@@ -437,9 +449,10 @@ def plant(
     """Copy these pair-days of `root` into `out` with faults planted in the trades.
 
     Each pair-day gets `per_kind` faults of every kind, at least `spacing` rows apart.
-    The other two views are linked, not copied. Returns the truth and saves it as
-    `out/truth.csv`, written last: an `out` without it is not complete. ValueError if
-    `out` could harm the source, a pair-day is absent, or a day is too short.
+    The other two views are linked, and copied only where Windows allows no links.
+    Returns the truth and saves it as `out/truth.csv`, written last: an `out` without it
+    is not complete. ValueError if `out` could harm the source, a pair-day is absent, or
+    a day is too short.
     """
     root = Path(root)
     pairs, days = sorted(set(pairs)), sorted(set(days))

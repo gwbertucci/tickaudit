@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import make_day
+from conftest import WINDOWS, make_day, unix_only
 
 from tickaudit import audit, cli, report
 from tickaudit.result import RuleResult
@@ -305,6 +305,7 @@ def test_at_most_thirty_pair_days_without_a_trades_file_are_named(tmp_path, caps
         assert "AAAUSDT 2025-01-30 and 2 more" in text and "2025-01-31" not in text
 
 
+@unix_only
 def test_a_folder_without_any_trades_file_is_refused(tmp_path, capsys):
     data = make_day(tmp_path / "data", views=("aggTrades",))
     assert _run(data, tmp_path / "out") == 2
@@ -541,6 +542,8 @@ def locked():
     taken = []
 
     def lock(path, mode=0):
+        if WINDOWS:
+            pytest.skip("needs Unix permissions")
         taken.append((path, path.stat().st_mode))
         path.chmod(mode)
 
@@ -760,6 +763,7 @@ def test_an_interrupted_audit_leaves_no_worker(tmp_path, monkeypatch):
     assert multiprocessing.active_children() == []
 
 
+@unix_only
 def test_ctrl_c_ends_with_one_line(tmp_path):
     for day in DAYS:
         make_day(tmp_path / "data", day=day, views=("trades",))

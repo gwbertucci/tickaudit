@@ -54,7 +54,7 @@ def edit(root, change, pair=A, day=DAY):
         change(i, row)
         price, qty = (units(row[n].encode()) for n in (1, 2))
         row[3] = "{}.{:08d}".format(*divmod(half_up(price, qty), SCALE))
-    path.write_text("".join(",".join(row) + "\n" for row in rows))
+    path.write_text("".join(",".join(row) + "\n" for row in rows), newline="\n")
 
 
 def hashes(root):
@@ -387,6 +387,27 @@ def test_other_views_are_linked_and_absent_ones_stay_absent(tmp_path):
         assert link.samefile(root / link.relative_to(out))
     assert not (daily / "aggTrades" / A).exists()
     assert not trades_path(out).is_symlink()
+
+
+@pytest.mark.parametrize("winerror", [1314, 112])
+def test_views_are_copied_where_windows_allows_no_links(tmp_path, monkeypatch, winerror):
+    """1314: this account may not make links. 112: the disk is full."""
+    root = small(tmp_path / "source")
+
+    def refused(self, target):
+        error = OSError(22, "refused")
+        error.winerror = winerror
+        raise error
+
+    monkeypatch.setattr(faults.Path, "symlink_to", refused)
+    if winerror != 1314:
+        with pytest.raises(ValueError, match="refused.* incomplete"):
+            faults.plant(root, tmp_path / "out", PAIRS, [DAY], per_kind=1)
+        return
+    faults.plant(root, tmp_path / "out", PAIRS, [DAY], per_kind=1)
+    before, after = hashes(root), hashes(tmp_path / "out")
+    views = [name for name in before if "trades" not in name]  # not aggTrades
+    assert len(views) == 4 and all(before[name] == after[name] for name in views)
 
 
 def test_untouched_lines_keep_their_bytes(tmp_path):

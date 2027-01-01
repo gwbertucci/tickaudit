@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import make_day
+from conftest import WINDOWS, make_day
 from slow import ranks
 from tickaudit import audit, benchmark, cli, daycheck, detector, faults, fetch, windows
 from tickaudit.days import read_day
@@ -643,7 +643,10 @@ def test_the_five_seeds_are_named_once():
     assert not hasattr(benchmark, "SEEDS") and not hasattr(benchmark, "methods")
 
 
-@pytest.mark.parametrize("target", ["a file", "a folder"])
+a_folder = pytest.mark.skipif(WINDOWS, reason="Windows cannot replace a link to a folder")
+
+
+@pytest.mark.parametrize("target", ["a file", pytest.param("a folder", marks=a_folder)])
 def test_a_link_under_a_result_name_is_replaced(tmp_path, target):
     out, elsewhere = tmp_path / "out", tmp_path / "elsewhere"
     out.mkdir()

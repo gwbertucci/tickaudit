@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from conftest import make_day
+from conftest import make_day, unix_only
 
 pytest.importorskip("mcp")
 
@@ -451,7 +451,7 @@ def test_long_summary_and_many_days_come_in_pieces(tmp_path, made, monkeypatch):
     app, _, reports = _app(tmp_path)
     shutil.copytree(made[2] / "audit-001", reports / "audit-001")
     whole = "".join(f"line {i:05}\n" for i in range(3500))  # 11 characters a line
-    (reports / "audit-001" / "summary.md").write_text(whole)
+    (reports / "audit-001" / "summary.md").write_text(whole, newline="\n")
     pieces, offset = [], 0
     while offset is not None:
         said = _call(app, "read_summary", report="audit-001", offset=offset)
@@ -524,6 +524,7 @@ def test_errors_name_files_by_the_data_folder(tmp_path, monkeypatch):
     assert "TypeError" in whole and str(tmp_path) not in whole
 
 
+@unix_only
 def test_a_trades_folder_that_cannot_be_listed(tmp_path):
     app, data, _ = _app(tmp_path)
     folder = _trades(data).parent
@@ -667,7 +668,7 @@ def noisy(*args, **how):
     print("print from the server")
     sys.stdout.write("write from the server\\n")
     os.write(1, b"from a library\\n")
-    subprocess.run(["echo", "from a child"])
+    subprocess.run([sys.executable, "-c", "print('from a child')"])
     return real(*args, **how)
 
 audit.learn = noisy
@@ -742,6 +743,7 @@ sys.exit(cli.main(sys.argv[2:]))
 """
 
 
+@unix_only
 @pytest.mark.parametrize("to", ["the process", "elsewhere"])
 def test_ctrl_c_stops_a_server_that_is_waiting(tmp_path, to):
     data = make_day(tmp_path / "data")
@@ -962,7 +964,7 @@ def test_a_reason_for_no_leads_is_quoted_cut_and_names_no_path(tmp_path, monkeyp
     real = audit.learn
 
     def damages(*args):
-        with open(_trades(data), "a") as handle:
+        with open(_trades(data), "a", encoding="utf-8") as handle:
             handle.write(HOSTILE + "\n")
         return real(*args)
 
@@ -1014,6 +1016,7 @@ def test_an_empty_summary_is_damage(tmp_path, made):
     assert "damaged" in _refusal(app, "read_summary", report="audit-001")
 
 
+@unix_only
 def test_a_reports_folder_that_cannot_be_read(tmp_path, made):
     app = _big(tmp_path, made, 1)
     reports = tmp_path / "reports"
@@ -1192,6 +1195,7 @@ def test_asked_but_absent_is_listed_only_when_both_were_asked(tmp_path, monkeypa
     assert len(absent) == 31 and absent[-1] == "and 3 more"
 
 
+@unix_only
 def test_a_view_that_cannot_be_looked_for(tmp_path):
     app, data, _ = _app(tmp_path)
     folder = data / "spot" / "daily" / "aggTrades" / "AAAUSDT"
