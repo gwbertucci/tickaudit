@@ -1,6 +1,11 @@
 # tickaudit
 
-tickaudit checks files of exchange trades for damage: rows that are missing, repeated or out of order, and prices, sizes, sides or times that are wrong. Eleven exact rules say what is broken, and a learned detector adds leads: rows that break no rule but look unlike the trades around them. It reads Binance's public spot files, comes with a benchmark of 3,240 faults planted in real trading days, and can serve its reports to AI agents.
+Bad market data can spoil a backtest without anyone noticing. tickaudit checks files of exchange trades for damage: rows that are missing, repeated or out of order, and prices, sizes, sides or times that are wrong. Eleven exact rules say what is broken, and a learned detector adds leads: rows that break no rule but look unlike the trades around them. It reads Binance's public spot files, comes with a benchmark of 3,240 faults planted in real trading days, and can serve its reports to AI agents.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/faults-caught-dark.svg">
+  <img alt="From the trades file alone, rules and detector together catch 66% of planted faults. Exact rules alone catch 39%, the detector alone 48%, a robust z-score 32% and an isolation forest 4%. With two more files from the exchange, exact rules catch 100%." src="docs/images/faults-caught-light.svg">
+</picture>
 
 ## What it finds
 
@@ -135,7 +140,7 @@ Derived from Binance Vision data. Binance does not endorse this work. These tabl
 Python 3.11 or later; so far tested only on Python 3.12, on a Mac. It is not on PyPI, so install it from a copy of this repository, in a virtual environment:
 
 ```
-git clone <this repository> tickaudit
+git clone https://github.com/gwbertucci/tickaudit.git
 cd tickaudit
 python3 -m venv .venv
 source .venv/bin/activate

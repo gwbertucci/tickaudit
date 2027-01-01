@@ -207,6 +207,12 @@ def _computed(result: dict) -> list[str]:
     return [
         f"{COUNT[len(SINGLE) + len(CROSS)].capitalize()} exact rules",
         f"a benchmark of {planted:,} faults",
+        f"From the trades file alone, rules and detector together catch "
+        f"{total('rules_and_detector')}% of planted faults. Exact rules alone catch "
+        f"{total('rules_single')}%, the detector alone {total('detector')}%, a robust "
+        f"z-score {total('robust_z')}% and an isolation forest "
+        f"{total('isolation_forest')}%. With two more files from the exchange, exact rules "
+        f"catch {total('rules_cross')}%.",
         f"Faults of {len(kinds)} kinds, {result['faults_per_kind_and_pair_day']} of each "
         "per file",
         f"{COUNT[pairs]} crypto pairs ({', '.join(fetch.PAIRS)}) on {COUNT[days]} days "
@@ -276,6 +282,23 @@ def test_readme_numbers_are_true():
     # A heading of a table has no number, but says what the numbers under it are.
     left = [x for x in prose.splitlines() if re.search(r"\d|^\|(?! ---)", x)]
     assert left == [], "numbers or headings that nothing here checks or names as unchecked"
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_picture_shows_the_results(theme):
+    kinds = _result()["kinds"].values()
+    columns = ["isolation_forest", "robust_z", "rules_single", "detector",
+               "rules_and_detector", "rules_cross"]
+    shares = []
+    for column in columns:
+        cells = [kind["columns"][column] for kind in kinds]
+        shares.append(sum(c["caught"] for c in cells) / sum(c["planted"] for c in cells))
+    picture = _text(f"docs/images/faults-caught-{theme}.svg")
+    beside = re.findall(r">(\d+)%</text>", picture)
+    assert beside == [f"{100 * share:.0f}" for share in shares]
+    # A bar is a straight side and a rounded end of four; the last is all of the width.
+    lengths = [float(side) + 4 for side in re.findall(r"h([\d.]+)a4 4", picture)]
+    assert lengths == pytest.approx([lengths[-1] * share for share in shares], abs=0.1)
 
 
 def test_readme_names_what_there_is(tmp_path):

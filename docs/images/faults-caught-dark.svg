@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="304" viewBox="0 0 760 304" role="img" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'>
+<title>From the trades file alone, rules and detector together catch 66% of planted faults</title>
+<desc>Isolation forest, a standard method: 4%; Robust z-score, a standard method: 32%; Exact rules: 39%; Learned detector: 48%; Rules and detector together: 66%; Exact rules across the three files: 100%</desc>
+<text x="0" y="20" font-size="16" font-weight="600" fill="#efefef" text-anchor="start">From the trades file alone, rules and detector together catch 66% of planted faults</text>
+<text x="0" y="41" font-size="13" font-weight="400" fill="#9198a1" text-anchor="start">Share caught of 3,240 faults planted in 18 real trades files, each kind of damage equally common</text>
+<text x="0" y="74" font-size="13" font-weight="400" fill="#9198a1" text-anchor="start">Trades file alone, at most about 1 false alarm per 10,000 rows</text>
+<text x="262" y="101" font-size="14" font-weight="400" fill="#efefef" text-anchor="end">Isolation forest, a standard method</text>
+<path d="M272 87h11.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-11.9z" fill="#59616b"/>
+<text x="295.9" y="101" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">4%</text>
+<text x="262" y="132" font-size="14" font-weight="400" fill="#efefef" text-anchor="end">Robust z-score, a standard method</text>
+<path d="M272 118h129.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-129.3z" fill="#59616b"/>
+<text x="413.3" y="132" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">32%</text>
+<text x="262" y="163" font-size="14" font-weight="400" fill="#efefef" text-anchor="end">Exact rules</text>
+<path d="M272 149h157.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-157.9z" fill="#59616b"/>
+<text x="441.9" y="163" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">39%</text>
+<text x="262" y="194" font-size="14" font-weight="400" fill="#efefef" text-anchor="end">Learned detector</text>
+<path d="M272 180h199.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-199.0z" fill="#59616b"/>
+<text x="483.0" y="194" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">48%</text>
+<text x="262" y="225" font-size="14" font-weight="600" fill="#efefef" text-anchor="end">Rules and detector together</text>
+<path d="M272 211h275.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-275.2z" fill="#338ced"/>
+<text x="559.2" y="225" font-size="14" font-weight="600" fill="#efefef" text-anchor="start">66%</text>
+<path d="M271.5 83V233" stroke="#474747"/>
+<text x="0" y="263" font-size="13" font-weight="400" fill="#9198a1" text-anchor="start">With two more files from the exchange: finds the damaged minute, not always the trade</text>
+<text x="262" y="290" font-size="14" font-weight="400" fill="#efefef" text-anchor="end">Exact rules across the three files</text>
+<path d="M272 276h416.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-416.0z" fill="#59616b"/>
+<text x="700.0" y="290" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">100%</text>
+<path d="M271.5 272V298" stroke="#474747"/>
+</svg>
