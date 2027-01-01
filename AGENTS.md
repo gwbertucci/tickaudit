@@ -53,6 +53,6 @@ Real files are read from the folder given to a command, in Binance's own layout 
 - `DATA-LICENCE.md`: the licence of the tables and numbers; `LICENSE` is the code's
 - `tests/`: tests, the made-up day builder and `slow.py`, a second way of ranking scores. `test_repository.py` holds the README to `benchmark.json` and the code. Its search for raw files, models, home folders and private names is a check before a push, not a proof: it runs only where `TICKAUDIT_PRIVATE_WORDS` points to a file outside the repository with the names to look for, one to a line
 - `docs/benchmark/`: the tables of the one scored run (24 December 2026, seed 0), written by `score`; never edit them by hand
-- `docs/images/`: the README's chart, light and dark; `test_repository.py` holds its numbers and bars to `benchmark.json`
+- `docs/images/`: the README's chart, light and dark; `test_repository.py` holds its numbers and bars to `benchmark.json`. `preview.png` is the picture shown where the page is shared
 - `.github/workflows/tests.yml`: the tests on Linux and Windows, at every push. The few that need Unix permissions or Ctrl-C (`unix_only`, `lock`) are skipped on Windows
 - `docs/build-record/`: design, plan, what the reviews caught (`reviews.md`) and how the published numbers were checked (`numbers.md`)
